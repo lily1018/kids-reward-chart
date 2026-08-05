@@ -59,6 +59,14 @@ npx -y http-server . -p 5173 -c-1
 
 ---
 
+## 문의
+
+앱 안에서 **❓ 버튼 → 문의 보내기**, 또는 [Issues](https://github.com/lily1018/kids-reward-chart/issues/new)에
+글을 남겨주세요.
+
+메일 주소는 수집 봇을 피하려고 `index.html` 의 `MAIL_ID` / `MAIL_HOST` 두 조각으로 나눠 두었습니다.
+바꾸려면 그 두 줄만 고치면 되고, 비워두면 문의 화면에 GitHub 링크만 보입니다.
+
 ## 쓰는 법
 
 | 하고 싶은 것 | 방법 |

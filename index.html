@@ -185,6 +185,21 @@ textarea.inp{resize:none;line-height:1.4}
 .hint{font-size:12px;color:var(--muted);line-height:1.5;margin:-4px 0 12px}
 .sec-t{font-size:12px;font-weight:800;color:var(--muted);margin:16px 0 8px}
 
+/* 사용법 */
+.help h4{margin:20px 0 7px;font-size:15px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:7px}
+.help h4:first-child{margin-top:2px}
+.help p{margin:0 0 9px;font-size:13.5px;line-height:1.65;color:#6f6785}
+.help ol,.help ul{margin:0 0 9px;padding-left:19px;font-size:13.5px;line-height:1.7;color:#6f6785}
+.help li{margin-bottom:3px}
+.help b{color:var(--ink);font-weight:800}
+.kbd{display:inline-block;padding:1px 8px;border-radius:9px;background:#f2ecff;color:var(--accent);
+  font-weight:800;font-size:12.5px;white-space:nowrap}
+.help .note{background:#fff8ec;border-radius:15px;padding:12px 14px;font-size:13px;line-height:1.6;
+  color:#8a5a00;margin:11px 0}
+.help .note b{color:#7a4f00}
+.help .hero{background:linear-gradient(120deg,#f6f0ff,#fff4fa);border-radius:18px;padding:15px 16px;margin-bottom:4px}
+.help .hero p{margin:0;color:#5b5273;font-size:13.5px}
+
 /* archive cards */
 .arc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .arc{border-radius:18px;background:#faf8ff;padding:10px;position:relative}
@@ -223,6 +238,7 @@ textarea.inp{resize:none;line-height:1.4}
 <div id="app">
   <header>
     <div class="brand">🌟 칭찬 스티커판</div>
+    <button class="icon-btn" id="btnHelp" aria-label="사용법">❓</button>
     <button class="icon-btn" id="btnArchive" aria-label="아카이브">🗂️</button>
     <button class="icon-btn" id="btnSettings" aria-label="설정">⚙️</button>
   </header>
@@ -980,6 +996,110 @@ function closeSheet(){ runCleanup(); $('#sheet').classList.remove('on'); $('#bac
 $('#backdrop').onclick=closeSheet; $('#sheetClose').onclick=closeSheet;
 document.addEventListener('click',e=>{ if(e.target.closest('[data-x]')) closeSheet(); });
 
+/* ---------------------------------------------------------------- 사용법 · 문의 */
+const APP_VER='1.0';
+const REPO_URL='https://github.com/lily1018/kids-reward-chart';
+/* 공개 저장소라 메일 주소를 통째로 적어두지 않는다 (수집 봇 회피).
+   주소를 바꾸려면 아래 두 조각만 고치면 된다. 비워두면 문의 버튼이 GitHub 만 안내한다. */
+const MAIL_ID='', MAIL_HOST='';
+const contactMail = ()=> (MAIL_ID && MAIL_HOST) ? MAIL_ID+'@'+MAIL_HOST : '';
+
+function contactHref(){
+  const info=[
+    `앱 버전: ${APP_VER}`,
+    `실행 방식: ${matchMedia('(display-mode: standalone)').matches?'홈 화면 앱':'브라우저'}`,
+    `화면: ${innerWidth}x${innerHeight}`,
+    `브라우저: ${navigator.userAgent}`
+  ].join('\n');
+  const body=`어떤 점이 궁금하거나 불편하신가요?\n\n\n\n`+
+    `──────────────\n※ 아래는 문제 확인용 정보예요. 그대로 두고 보내주세요.\n${info}\n`;
+  return `mailto:${contactMail()}?subject=${encodeURIComponent('[칭찬 스티커판] 문의')}`+
+         `&body=${encodeURIComponent(body)}`;
+}
+
+function contactSheet(){
+  const mail=contactMail();
+  openSheet('💌 문의하기',`
+    <div class="hint">사용하다가 막히는 곳, 안 되는 기능, 이런 것도 있으면 좋겠다 싶은 것 —
+      뭐든 편하게 보내주세요.</div>
+    ${mail?`<button class="btn pri" id="cMail" style="margin-bottom:8px">✉️ 메일로 문의하기</button>
+      <div class="hint">메일 앱이 열리고 제목·확인용 정보가 미리 채워집니다.</div>`:''}
+    <button class="btn" id="cGit">💬 GitHub에 글 남기기</button>
+    <div class="hint" style="margin-top:8px">GitHub 계정이 있으면 여기가 더 편해요.</div>`);
+  const m=$('#cMail'); if(m) m.onclick=()=>{ location.href=contactHref(); };
+  $('#cGit').onclick=()=>open(REPO_URL+'/issues/new','_blank','noopener');
+}
+
+function helpSheet(first=false){
+  openSheet(first?'🌟 칭찬 스티커판에 오신 걸 환영해요':'❓ 사용법',`
+    <div class="help">
+      <div class="hero"><p>아이가 잘한 일에 스티커를 붙여 모으는 칭찬판이에요.
+        <b>기록은 이 폰 안에만 저장</b>되고 어디로도 전송되지 않아요.</p></div>
+
+      <h4>1️⃣ 먼저 아이 이름부터</h4>
+      <p>맨 위 <span class="kbd">🦕 첫째</span> 처럼 <b>이미 선택돼 있는 이름 탭을 한 번 더 누르면</b>
+        이름·색깔·캐릭터를 바꿀 수 있어요. 맨 끝 <span class="kbd">＋</span> 로 아이를 더 추가할 수도 있고요.</p>
+
+      <h4>2️⃣ 칭찬 항목 만들기</h4>
+      <p>둘째 줄이 항목 탭이에요. <b>약 먹기 / 하루 잘 보내기</b> 처럼 아이마다 여러 개를 둘 수 있어요.
+        맨 끝 <span class="kbd">＋</span> 로 추가하고, <b>선택된 항목 탭을 한 번 더 누르면</b>
+        이름·목표·판 모양·칸 수를 바꾸거나 삭제할 수 있어요.</p>
+
+      <h4>3️⃣ 목표 정하기</h4>
+      <p>항목 설정에서 목표를 적으면 판 맨 위에 무지개색으로 반짝여요.
+        <b>“다 모으면 키즈카페 가기!”</b> 처럼 아이가 신날 만한 걸로 정해보세요.</p>
+
+      <h4>🎯 스티커 붙이고 떼기</h4>
+      <ul>
+        <li>아래에서 스티커를 고르고 → 빈 칸을 누르면 붙어요</li>
+        <li>잘못 붙였으면 그 스티커를 <b>0.6초 꾹</b> 누르세요</li>
+      </ul>
+      <div class="note">붙은 스티커는 <b>짧게 눌러도 떨어지지 않아요.</b>
+        아이가 옆 칸을 잘못 눌러도 안심하세요.</div>
+
+      <h4>🎨 스티커 늘리기</h4>
+      <p>아래쪽 <span class="kbd">🎨</span> 에서 <b>PNG 파일</b>을 넣으면 그대로 스티커가 돼요.
+        (여러 개 한 번에 선택 가능) 이모지도 붙여넣기로 추가할 수 있어요.</p>
+
+      <h4>🖼️ 내 그림으로 판 모양 만들기</h4>
+      <p>항목 설정 → 판 모양 → <span class="kbd">＋ 내 그림</span> 에서 사진을 고르면,
+        <b>그림 실루엣을 자동으로 따서</b> 그 모양대로 스티커 칸을 만들어 줘요.
+        아이가 좋아하는 자동차·캐릭터·공룡 뭐든 넣어보세요.</p>
+      <p>배경이 <b>투명한 PNG</b>가 가장 깔끔하고, 흰 배경 그림도 배경색을 자동으로 걸러냅니다.
+        기본 모양도 하트·별·자동차·기차·로켓 등 16가지가 있어요.</p>
+
+      <h4>🏆 다 모으면</h4>
+      <p>마지막 칸을 채우면 색종이가 터지고 축하 화면이 떠요. 거기서
+        <b>‘보관하고 새 판 시작’</b>을 누르면 그 판이 <span class="kbd">🗂️</span> 보관함에
+        사진처럼 남고, 빈 판이 새로 시작돼요.</p>
+
+      <h4>📱 홈 화면에 추가하기</h4>
+      <ul>
+        <li><b>아이폰</b> — 사파리에서 공유 버튼 → ‘홈 화면에 추가’</li>
+        <li><b>안드로이드</b> — 크롬 메뉴 → ‘앱 설치’ 또는 ‘홈 화면에 추가’</li>
+      </ul>
+      <p>추가해두면 앱처럼 전체화면으로 열리고, 인터넷이 없어도 켜져요.</p>
+
+      <h4>💾 백업은 꼭 해두세요</h4>
+      <p>기록이 이 폰 안에만 있어서, <b>브라우저 데이터를 지우면 사라져요.</b>
+        <span class="kbd">⚙️</span> → <b>백업 저장</b> 으로 파일을 받아두면
+        폰을 바꿔도 <b>백업 불러오기</b> 로 그대로 옮길 수 있어요.
+        스티커와 내가 만든 판 모양까지 전부 들어있어요.</p>
+      <div class="note">엄마 폰과 아빠 폰은 <b>각각 따로 저장</b>돼요. 서로 맞추려면
+        한쪽에서 백업 파일을 받아 다른 폰에서 불러오면 됩니다.</div>
+
+      <h4>💌 문의하기</h4>
+      <p>안 되는 게 있거나 이런 기능이 있으면 좋겠다 싶으면 알려주세요.</p>
+      <button class="btn" id="hContact" style="margin-bottom:10px">문의 보내기</button>
+
+      <div class="row" style="margin-top:6px">
+        <button class="btn pri" data-x>${first?'시작할게요!':'닫기'}</button>
+      </div>
+      <div class="hint" style="text-align:center;margin:10px 0 0">버전 ${APP_VER}</div>
+    </div>`);
+  $('#hContact').onclick=contactSheet;
+}
+
 /* ---------------------------------------------------------------- 판 모양 고르기 */
 function shapeTiles(sel){
   const builtin=Object.entries(SHAPES).map(([k,s])=>
@@ -1230,6 +1350,10 @@ function settingsSheet(){
     <div class="sec-t">소리 · 진동</div>
     <button class="btn" id="sSound">${state.settings.sound?'🔊 켜짐':'🔇 꺼짐'}</button>
 
+    <div class="sec-t">도움말</div>
+    <div class="row"><button class="btn" id="sHelp">❓ 사용법 보기</button>
+      <button class="btn" id="sContact">💌 문의하기</button></div>
+
     <div class="sec-t">저장 상태</div>
     <div class="hint" id="stoStat" style="margin:0 0 6px">확인 중…</div>
 
@@ -1256,6 +1380,8 @@ function settingsSheet(){
     const k=state.kids.find(x=>x.id===t.dataset.kid2); if(k) kidSheet(k);
   };
   $('#sAddKid').onclick=()=>kidSheet(null);
+  $('#sHelp').onclick=()=>helpSheet(false);
+  $('#sContact').onclick=contactSheet;
   $('#sStk').onclick=stickerSheet;
   $('#sSound').onclick=e=>{ state.settings.sound=!state.settings.sound; save();
     e.target.textContent=state.settings.sound?'🔊 켜짐':'🔇 꺼짐'; if(state.settings.sound) sfxTap(); };
@@ -1343,6 +1469,7 @@ $('#tray').onclick=e=>{
 $('#goal').onclick=()=>{ const b=curBoard(); if(b) boardSheet(b); };
 $('#btnSettings').onclick=settingsSheet;
 $('#btnArchive').onclick=archiveSheet;
+$('#btnHelp').onclick=()=>helpSheet(false);
 $('#btnStickers').onclick=stickerSheet;
 addEventListener('resize',sizeBoard);
 addEventListener('orientationchange',()=>setTimeout(sizeBoard,120));
@@ -1371,10 +1498,10 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
     } else { save(); }
   }catch(e){ console.warn('load failed',e); }
   render();
-  // 처음 열었을 때 이름 바꾸는 법을 한 번 알려준다
+  // 처음 열었을 때 사용법을 한 번 보여준다
   if(!state.settings.greeted){
     state.settings.greeted=true; save();
-    setTimeout(()=>toast('👆 이름 탭을 한 번 더 누르면 이름을 바꿀 수 있어요'),900);
+    setTimeout(()=>helpSheet(true),700);
   }
   if('serviceWorker' in navigator && location.protocol.startsWith('http'))
     navigator.serviceWorker.register('sw.js').catch(()=>{});
