@@ -1,0 +1,1353 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdf4ff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="칭찬 스티커판">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>칭찬 스티커판</title>
+<style>
+:root{
+  --bg1:#fdf4ff; --bg2:#eef4ff; --bg3:#fff7ec;
+  --card:#fff; --ink:#3b3050; --muted:#8b83a0; --line:#ece5f6;
+  --accent:#7c5cff; --gold:#ffb703;
+  --r:20px;
+  --kid:#7c5cff;
+  --safeT:env(safe-area-inset-top,0px);
+  --safeB:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",system-ui,sans-serif;
+  color:var(--ink);background:linear-gradient(165deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+  overscroll-behavior:none;touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;
+}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+input,textarea,select{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
+#app{display:flex;flex-direction:column;height:100dvh;padding-top:var(--safeT);padding-bottom:var(--safeB)}
+
+/* ---------- header ---------- */
+header{display:flex;align-items:center;gap:8px;padding:10px 14px 4px}
+.brand{font-weight:800;font-size:17px;letter-spacing:-.4px;flex:1;display:flex;align-items:center;gap:6px}
+.icon-btn{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font-size:19px;background:#fff9;box-shadow:0 1px 5px #6b4ea218}
+.icon-btn:active{transform:scale(.92)}
+
+/* ---------- kid tabs ---------- */
+.kid-tabs{display:flex;gap:8px;padding:6px 14px 8px;overflow-x:auto;scrollbar-width:none}
+.kid-tabs::-webkit-scrollbar,.board-tabs::-webkit-scrollbar,.tray-scroll::-webkit-scrollbar{display:none}
+.kid-tab{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;
+  background:#fff;box-shadow:0 2px 8px #6b4ea214;font-weight:700;font-size:15px;color:var(--muted);transition:.18s}
+.kid-tab .av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:#f2eefc}
+.kid-tab.on{color:#fff;box-shadow:0 6px 16px -4px var(--c,#7c5cff);transform:translateY(-1px)}
+.kid-tab.on .av{background:#ffffff38}
+.kid-tab:active{transform:scale(.96)}
+
+/* ---------- board tabs ---------- */
+.board-tabs{display:flex;gap:7px;padding:2px 14px 10px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.btab{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:14px;background:#ffffffb0;
+  font-size:14px;font-weight:600;color:var(--muted);box-shadow:0 1px 4px #6b4ea210;white-space:nowrap}
+.btab.on{background:var(--kid);color:#fff;box-shadow:0 4px 12px -3px var(--kid)}
+.btab .cnt{font-size:11px;opacity:.75;font-weight:700}
+.btab.done::after{content:"🏆";font-size:12px}
+.btab.add{padding:8px 12px;font-size:17px;color:var(--accent);background:#fff}
+.btab:active{transform:scale(.95)}
+
+/* ---------- goal ---------- */
+.goal{margin:0 14px 10px;padding:14px 16px;border-radius:var(--r);position:relative;overflow:hidden;
+  background:linear-gradient(120deg,#fff,#fffaf2);box-shadow:0 4px 18px -8px #6b4ea240;border:1.5px solid #fff}
+.goal.empty{background:#ffffff88;box-shadow:none;border:1.5px dashed var(--line)}
+.goal .glab{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted);display:flex;align-items:center;gap:5px}
+.goal .gtxt{margin-top:4px;font-size:19px;font-weight:800;line-height:1.32;letter-spacing:-.5px;
+  background:linear-gradient(92deg,#ff8ac4,#ffb703 28%,#7ce0a3 52%,#5cc8ff 74%,#a98cff);
+  background-size:280% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:flow 6s linear infinite;filter:drop-shadow(0 1px 0 #fff)}
+.goal.empty .gtxt{background:none;-webkit-text-fill-color:var(--muted);color:var(--muted);font-size:15px;font-weight:600;animation:none;filter:none}
+@keyframes flow{to{background-position:280% 0}}
+.goal .spark{position:absolute;pointer-events:none;font-size:12px;animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(22deg)}}
+.pbar{margin-top:11px;height:11px;border-radius:99px;background:#f0ebfa;overflow:hidden;position:relative}
+.pfill{height:100%;border-radius:99px;background:linear-gradient(90deg,#ffb703,#ff8ac4,#a98cff);
+  background-size:200% 100%;animation:flow 3s linear infinite;transition:width .45s cubic-bezier(.3,1.4,.5,1)}
+.pmeta{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px;font-weight:700;color:var(--muted)}
+.pmeta b{color:var(--kid);font-size:14px}
+
+/* ---------- board ---------- */
+.board-area{flex:1;min-height:0;display:grid;place-items:center;padding:2px 14px 6px;position:relative}
+.board{position:relative;border-radius:26px;transition:box-shadow .4s}
+.board .bg{position:absolute;inset:0;border-radius:26px;overflow:hidden;background:#ffffffa8;
+  box-shadow:inset 0 0 0 1.5px #fff, 0 8px 26px -14px #6b4ea255}
+.board .bg img{width:100%;height:100%;object-fit:cover}
+.board svg.outline{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+/* viewBox를 세로로 늘려 쓰므로 선 두께는 non-scaling-stroke 로 고정한다 */
+/* 실루엣 조각들은 테두리 없이 칠해서 겹쳐도 이음매가 안 보이게 */
+.outline .sil{stroke:none}
+.board .silimg{position:absolute;object-fit:fill;opacity:.62;pointer-events:none;
+  filter:drop-shadow(0 2px 6px #6b4ea222)}
+.outline .road{fill:none;stroke:#e6ddf6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;
+  stroke-width:calc(var(--dpx,40px) * 1.15)}
+.outline .roadline{fill:none;stroke:#fff;stroke-width:2px;stroke-dasharray:5 8;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.outline .bow{fill:none;stroke-linecap:round;stroke-opacity:.17;vector-effect:non-scaling-stroke;
+  stroke-width:calc(var(--dpx,40px) * 1.5)}
+.outline .tree{fill:#eefaf0;stroke:#cdeacf;stroke-width:1.6px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.outline .trunk{fill:#e8d7c3}
+.board.done{animation:winglow 2.2s ease-in-out infinite}
+@keyframes winglow{0%,100%{box-shadow:0 0 0 3px #ffd76e88,0 10px 40px -10px #ffb70399}50%{box-shadow:0 0 0 6px #ff8ac488,0 10px 55px -6px #a98cffaa}}
+.ribbon{position:absolute;top:-11px;left:50%;transform:translateX(-50%);z-index:5;
+  background:linear-gradient(90deg,#ffb703,#ff8ac4);color:#fff;font-weight:800;font-size:12px;
+  padding:5px 14px;border-radius:99px;box-shadow:0 4px 12px -3px #ff8ac4aa;white-space:nowrap}
+
+/* 지름(--dpx)은 실제 칸 간격에서 역산해 sizeBoard()가 px로 넣는다 → 절대 겹치지 않음 */
+.slot{position:absolute;width:var(--dpx,40px);height:var(--dpx,40px);border-radius:50%;transform:translate(-50%,-50%);
+  display:grid;place-items:center;transition:transform .16s;z-index:1}
+.slot:not(.filled){z-index:2}          /* 겹치더라도 빈 칸이 먼저 눌리게 */
+.slot .hole{width:100%;height:100%;border-radius:50%;background:#ffffffc4;
+  border:max(2px,calc(var(--dpx,40px) * .055)) dashed #cfc3e8;
+  display:grid;place-items:center;color:#c4b9de;font-size:calc(var(--dpx,40px) * .32);font-weight:800}
+.slot.filled .hole{border:0;background:none}
+.slot img,.slot .emo{width:100%;height:100%;object-fit:contain;display:grid;place-items:center;
+  font-size:calc(var(--dpx,40px) * .74);line-height:1;filter:drop-shadow(0 3px 5px #6b4ea233)}
+.slot.hold img,.slot.hold .emo{animation:wiggle .5s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(-7deg) scale(1.06)}50%{transform:rotate(7deg) scale(1.06)}}
+.slot:active{transform:translate(-50%,-50%) scale(.9)}
+.slot.pop{animation:pop .5s cubic-bezier(.2,1.7,.4,1)}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(0) rotate(-40deg)}60%{transform:translate(-50%,-50%) scale(1.28) rotate(9deg)}100%{transform:translate(-50%,-50%) scale(1) rotate(0)}}
+.slot.next .hole{border-color:var(--kid);animation:breathe 1.9s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.04)}}
+
+/* ---------- tray ---------- */
+.tray{padding:8px 0 10px;background:#ffffffc4;backdrop-filter:blur(10px);border-top:1px solid #fff;
+  box-shadow:0 -6px 20px -14px #6b4ea240}
+.tray-top{display:flex;align-items:center;justify-content:space-between;padding:0 16px 6px}
+.tray-top .t{font-size:12px;font-weight:800;color:var(--muted)}
+.tray-scroll{display:flex;gap:9px;overflow-x:auto;padding:2px 14px 2px;scrollbar-width:none}
+.stk{flex:0 0 auto;width:58px;height:58px;border-radius:17px;background:#fff;display:grid;place-items:center;
+  box-shadow:0 2px 8px #6b4ea218;font-size:29px;position:relative;transition:.15s}
+.stk img{width:80%;height:80%;object-fit:contain}
+.stk.on{box-shadow:0 0 0 3px var(--kid),0 6px 14px -4px var(--kid);transform:translateY(-3px) scale(1.04)}
+.stk:active{transform:scale(.92)}
+.stk.add{font-size:24px;color:var(--accent);background:#f6f2ff;box-shadow:none}
+
+/* ---------- sheet ---------- */
+.backdrop{position:fixed;inset:0;background:#2a1f3d55;backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:.22s;z-index:40}
+.backdrop.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--card);border-radius:26px 26px 0 0;
+  transform:translateY(102%);transition:transform .3s cubic-bezier(.3,1,.4,1);max-height:88dvh;display:flex;flex-direction:column;
+  box-shadow:0 -10px 40px -12px #2a1f3d44;padding-bottom:var(--safeB)}
+.sheet.on{transform:translateY(0)}
+.sheet-hd{padding:14px 18px 8px;display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.sheet-hd .h{font-size:17px;font-weight:800;flex:1;letter-spacing:-.4px}
+.sheet-bd{padding:4px 18px 20px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.grab{width:38px;height:4px;border-radius:9px;background:var(--line);margin:8px auto 0}
+
+.field{margin-bottom:14px}
+.field>label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px}
+.inp{width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fbf9ff;font-size:15px;outline:none}
+.inp:focus{border-color:var(--accent);background:#fff}
+textarea.inp{resize:none;line-height:1.4}
+.row{display:flex;gap:8px}
+.btn{padding:13px 16px;border-radius:15px;font-weight:800;font-size:15px;background:#f4f0fd;color:var(--accent);text-align:center;flex:1}
+.btn.pri{background:var(--accent);color:#fff;box-shadow:0 6px 16px -6px var(--accent)}
+.btn.warn{background:#fff0f2;color:#e5486a}
+.btn.ghost{background:#f5f3f8;color:var(--muted)}
+.btn:active{transform:scale(.97)}
+.shapes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.shape{padding:10px 4px;border-radius:15px;background:#faf8ff;border:2px solid transparent;text-align:center;
+  font-size:11px;font-weight:700;color:var(--muted);position:relative;overflow:visible}
+.shape .i{font-size:23px;display:grid;place-items:center;height:28px;margin-bottom:3px}
+.shape .i img{max-width:30px;max-height:26px;object-fit:contain}
+.shape.on{border-color:var(--accent);background:#f2ecff;color:var(--accent)}
+.shape.add{color:var(--accent);background:#f4efff}
+.shape .shdel{position:absolute;top:-6px;right:-6px;width:21px;height:21px;border-radius:50%;
+  background:#e5486a;color:#fff;font-size:12px;display:grid;place-items:center;box-shadow:0 2px 5px #0003}
+.shape .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rng{width:100%;accent-color:var(--accent);height:30px}
+.pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:9px}
+.pick{aspect-ratio:1;border-radius:17px;background:#faf8ff;display:grid;place-items:center;font-size:31px;position:relative}
+.pick img{width:78%;height:78%;object-fit:contain}
+.pick:active{transform:scale(.93)}
+.pick .del{position:absolute;top:-5px;right:-5px;width:22px;height:22px;border-radius:50%;background:#e5486a;color:#fff;
+  font-size:13px;display:grid;place-items:center;box-shadow:0 2px 6px #0003}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:8px 13px;border-radius:12px;background:#faf8ff;font-size:14px;font-weight:700;color:var(--muted);border:2px solid transparent}
+.chip.on{border-color:var(--accent);color:var(--accent);background:#f2ecff}
+.dot{width:30px;height:30px;border-radius:50%;border:3px solid transparent}
+.dot.on{border-color:#3b3050}
+.list-item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:16px;background:#faf8ff;margin-bottom:8px}
+.list-item .nm{flex:1;font-weight:700;font-size:15px}
+.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:-4px 0 12px}
+.sec-t{font-size:12px;font-weight:800;color:var(--muted);margin:16px 0 8px}
+
+/* archive cards */
+.arc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.arc{border-radius:18px;background:#faf8ff;padding:10px;position:relative}
+.mini{border-radius:13px;background:#fff;position:relative;overflow:hidden;margin-bottom:7px;container-type:inline-size}
+.mini i{position:absolute;transform:translate(-50%,-50%);font-style:normal;line-height:1;display:grid;place-items:center}
+.mini img.mi{position:absolute;transform:translate(-50%,-50%);object-fit:contain}
+.mini img.bgi{position:absolute;object-fit:fill}
+.arc .at{font-size:13px;font-weight:800;line-height:1.25}
+.arc .ag{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35}
+.arc .ad{font-size:10px;color:#b8b0c8;margin-top:4px}
+.arc .del{position:absolute;top:-4px;right:-4px;width:23px;height:23px;border-radius:50%;background:#e5486a;color:#fff;font-size:13px;display:grid;place-items:center}
+.empty-msg{text-align:center;color:var(--muted);font-size:14px;padding:34px 10px;line-height:1.6}
+
+/* ---------- celebrate ---------- */
+#fx{position:fixed;inset:0;z-index:60;pointer-events:none;display:none}
+.celeb{position:fixed;inset:0;z-index:61;display:none;place-items:center;padding:22px;background:#2a1f3d4d;backdrop-filter:blur(4px)}
+.celeb.on{display:grid}
+.celeb .card{background:#fff;border-radius:30px;padding:28px 22px 20px;text-align:center;max-width:340px;width:100%;
+  box-shadow:0 26px 60px -16px #2a1f3d66;animation:zoom .55s cubic-bezier(.2,1.5,.4,1)}
+@keyframes zoom{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.celeb .tro{font-size:66px;animation:bnc 1.1s ease-in-out infinite}
+@keyframes bnc{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-13px) rotate(5deg)}}
+.celeb h2{margin:6px 0 4px;font-size:25px;letter-spacing:-.7px;
+  background:linear-gradient(92deg,#ff8ac4,#ffb703,#5cc8ff,#a98cff);background-size:280% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 4s linear infinite}
+.celeb .sub{color:var(--muted);font-size:14px;margin-bottom:12px}
+.celeb .gl{background:#fff8ec;border-radius:16px;padding:12px;font-weight:800;font-size:16px;color:#8a5a00;margin-bottom:16px;line-height:1.35}
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--safeB));transform:translate(-50%,20px);z-index:70;
+  background:#3b3050f0;color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;font-weight:700;
+  opacity:0;transition:.25s;pointer-events:none;box-shadow:0 8px 22px -8px #0006;max-width:86vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">🌟 칭찬 스티커판</div>
+    <button class="icon-btn" id="btnArchive" aria-label="아카이브">🗂️</button>
+    <button class="icon-btn" id="btnSettings" aria-label="설정">⚙️</button>
+  </header>
+  <div class="kid-tabs" id="kidTabs"></div>
+  <div class="board-tabs" id="boardTabs"></div>
+  <div class="goal" id="goal"></div>
+  <div class="board-area" id="boardArea"><div class="board" id="board"></div></div>
+  <div class="tray">
+    <div class="tray-top">
+      <div class="t" id="trayHint">스티커를 고르고 빈 칸을 눌러요</div>
+      <button class="icon-btn" id="btnStickers" style="width:30px;height:30px;font-size:15px">🎨</button>
+    </div>
+    <div class="tray-scroll" id="tray"></div>
+  </div>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <div class="sheet-hd"><div class="h" id="sheetTitle"></div><button class="icon-btn" id="sheetClose">✕</button></div>
+  <div class="sheet-bd" id="sheetBody"></div>
+</div>
+<canvas id="fx"></canvas>
+<div class="celeb" id="celeb"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="filePick" accept="image/*" multiple class="hidden">
+<input type="file" id="fileJson" accept="application/json,.json" class="hidden">
+
+<script>
+"use strict";
+/* ==========================================================================
+   칭찬 스티커판 — 오프라인 단일 페이지 앱
+   저장: IndexedDB (state + 이미지) / 서버 없음 / 기기 안에만 저장됨
+   ========================================================================== */
+
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const TAU = Math.PI*2;
+const uid = p => p+'_'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const clamp = (v,a,b)=>Math.min(b,Math.max(a,v));
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = ts => { const d=new Date(ts); return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`; };
+
+/* ---------------------------------------------------------------- 소리 */
+let audioCtx=null;
+function tone(freq,dur,type='sine',vol=.13,delay=0){
+  if(!state.settings.sound) return;
+  try{
+    audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    const t0=audioCtx.currentTime+delay;
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type; o.frequency.setValueAtTime(freq,t0);
+    g.gain.setValueAtTime(0,t0);
+    g.gain.linearRampToValueAtTime(vol,t0+.012);
+    g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(t0); o.stop(t0+dur+.02);
+  }catch(e){}
+}
+const sfxPop  = ()=>{ tone(680,.09,'sine',.12); tone(1020,.12,'sine',.10,.055); };
+const sfxOff  = ()=> tone(320,.12,'sine',.09);
+const sfxTap  = ()=> tone(880,.05,'sine',.05);
+const sfxWin  = ()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.36,'triangle',.15,i*.11));
+function buzz(ms){ if(state.settings.sound && navigator.vibrate) try{navigator.vibrate(ms)}catch(e){} }
+
+/* ---------------------------------------------------------------- 저장소 */
+const DB = (()=>{
+  let dbp=null;
+  const open = ()=> dbp ||= new Promise((res,rej)=>{
+    const rq = indexedDB.open('reward-chart',1);
+    rq.onupgradeneeded = ()=>{ const db=rq.result;
+      if(!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      if(!db.objectStoreNames.contains('img')) db.createObjectStore('img'); };
+    rq.onsuccess = ()=>res(rq.result); rq.onerror = ()=>rej(rq.error);
+  });
+  const tx = async (store,mode)=> (await open()).transaction(store,mode).objectStore(store);
+  const wrap = rq => new Promise((res,rej)=>{ rq.onsuccess=()=>res(rq.result); rq.onerror=()=>rej(rq.error); });
+  return {
+    get:  async (s,k)=> wrap((await tx(s,'readonly')).get(k)),
+    set:  async (s,k,v)=> wrap((await tx(s,'readwrite')).put(v,k)),
+    del:  async (s,k)=> wrap((await tx(s,'readwrite')).delete(k)),
+    all:  async (s)=>{ const st=await tx(s,'readonly');
+            const keys=await wrap(st.getAllKeys()), vals=await wrap(st.getAll());
+            return keys.map((k,i)=>[k,vals[i]]); },
+  };
+})();
+
+const IMG = new Map();               // imageId -> dataURL
+const imgSrc = id => IMG.get(id) || '';
+
+/* ---------------------------------------------------------------- 기본 상태 */
+const PALETTE = ['#7c5cff','#ff6fb5','#22b8cf','#ffa62b','#51cf66','#845ef7','#ff8787','#4dabf7'];
+const DEFAULT_STICKERS = ['⭐','🌟','❤️','🌈','🐶','🐱','🦄','🍀','🎈','🍎','🏆','🍪','🌸','⚽','🚀','🐥']
+  .map(v=>({id:uid('s'),t:'e',v}));
+
+const newBoard = (title,goal='')=>({
+  id:uid('b'), title, goal, shape:'heart', count:20,
+  slots:Array(20).fill(null), createdAt:Date.now()
+});
+const newKid = (name,color,emoji)=>({
+  id:uid('k'), name, color, emoji,
+  boards:[ newBoard('약 먹기','약 다 먹고 튼튼해지기!'), newBoard('하루 잘 보내기','') ],
+  archive:[]
+});
+
+function defaultState(){
+  const kids=[ newKid('첫째','#4dabf7','🦕'), newKid('둘째','#ff6fb5','🦄') ];
+  return { version:1, kids, stickers:DEFAULT_STICKERS.slice(), shapes:[],
+           settings:{ sound:true, greeted:false },
+           ui:{ kidId:kids[0].id, boardId:{}, stickerId:DEFAULT_STICKERS[0].id } };
+}
+
+let state = defaultState();
+let justAdded = -1;
+
+let saveTimer=null;
+function save(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>DB.set('kv','state',JSON.parse(JSON.stringify(state))).catch(()=>{}),150); }
+
+/* 현재 선택 */
+const curKid   = ()=> state.kids.find(k=>k.id===state.ui.kidId) || state.kids[0];
+function curBoard(){
+  const k=curKid(); if(!k || !k.boards.length) return null;
+  const want=state.ui.boardId[k.id];
+  return k.boards.find(b=>b.id===want) || k.boards[0];
+}
+const filled = b => b ? b.slots.filter(Boolean).length : 0;
+const isDone = b => b && b.count>0 && filled(b)>=b.count;
+
+/* ---------------------------------------------------------------- 이미지 */
+function readFileDataURL(file){
+  return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); });
+}
+function loadImage(src){
+  return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src; });
+}
+/** 업로드 이미지를 축소해 dataURL로 저장하고 imageId 반환 */
+async function storeImage(file,{max=256,keepAlpha=true}={}){
+  const raw = await readFileDataURL(file);
+  const im  = await loadImage(raw);
+  const sc  = Math.min(1, max/Math.max(im.width,im.height));
+  const w   = Math.max(1,Math.round(im.width*sc)), h = Math.max(1,Math.round(im.height*sc));
+  const cv  = document.createElement('canvas'); cv.width=w; cv.height=h;
+  const cx  = cv.getContext('2d');
+  if(!keepAlpha){ cx.fillStyle='#fff'; cx.fillRect(0,0,w,h); }
+  cx.drawImage(im,0,0,w,h);
+  const url = keepAlpha ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg',.82);
+  const id  = uid('img');
+  IMG.set(id,url);
+  await DB.set('img',id,url);
+  return id;
+}
+/** 어디에서도 참조하지 않는 이미지면 삭제 */
+async function gcImage(id){
+  if(!id) return;
+  const used = new Set();
+  const scanBoard = b=>b.slots.forEach(s=>{ if(s&&s.t==='i') used.add(s.id); });
+  state.kids.forEach(k=>{ k.boards.forEach(scanBoard); k.archive.forEach(scanBoard); });
+  state.stickers.forEach(s=>{ if(s.t==='i') used.add(s.id); });
+  (state.shapes||[]).forEach(s=>used.add(s.imageId));
+  if(!used.has(id)){ IMG.delete(id); await DB.del('img',id).catch(()=>{}); }
+}
+
+/* ---------------------------------------------------------------- 판 모양 */
+/* 모양은 '조각(다각형)들의 합집합'으로 정의한다. 조각마다 색을 줄 수 있고,
+   deco:true 인 조각은 그림으로만 그리고 스티커는 놓지 않는다(예: 나무 기둥). */
+const RING=(cx,cy,r,n=44)=>{ const p=[]; for(let i=0;i<n;i++){ const a=i/n*TAU;
+  p.push({x:cx+r*Math.cos(a), y:cy+r*Math.sin(a)}); } return p; };
+const OVAL=(cx,cy,rx,ry,rot=0,n=52)=>{ const p=[], c=Math.cos(rot), s=Math.sin(rot);
+  for(let i=0;i<n;i++){ const a=i/n*TAU, X=rx*Math.cos(a), Y=ry*Math.sin(a);
+    p.push({x:cx+X*c-Y*s, y:cy+X*s+Y*c}); } return p; };
+const BOX=(x,y,w,h)=>[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}];
+const PTS=(...v)=>{ const p=[]; for(let i=0;i<v.length;i+=2) p.push({x:v[i],y:v[i+1]}); return p; };
+const CURVE=(fn,n=260)=>{ const p=[]; for(let i=0;i<n;i++) p.push(fn(i/n)); return p; };
+const STARP=()=>{ const v=[]; for(let i=0;i<10;i++){ const r=i%2?.40:1, a=-Math.PI/2+i*Math.PI/5;
+  v.push({x:r*Math.cos(a), y:r*Math.sin(a)}); } return v; };
+
+const SHAPES = {
+  heart:{ name:'하트', icon:'💗', parts:()=>[
+    {pts:CURVE(u=>{ const t=u*TAU; return {x:16*Math.sin(t)**3,
+      y:-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))}; }), fill:'#ffd6e6'} ] },
+  star:{ name:'별', icon:'⭐', parts:()=>[{pts:STARP(), fill:'#ffeab5'}] },
+  circle:{ name:'동그라미', icon:'🔵', parts:()=>[{pts:RING(50,50,48,80), fill:'#dbe9ff'}] },
+  flower:{ name:'꽃', icon:'🌸', parts:()=>[
+    {pts:CURVE(u=>{ const t=u*TAU, r=.62+.38*Math.cos(6*t); return {x:r*Math.cos(t), y:r*Math.sin(t)}; }),
+     fill:'#ffdcef'} ] },
+  car:{ name:'자동차', icon:'🚗', parts:()=>[
+    {pts:RING(28,64,12), fill:'#b9b2c9'}, {pts:RING(74,64,12), fill:'#b9b2c9'},
+    {pts:PTS(6,53, 11,44, 27,44, 35,25, 65,25, 78,44, 94,47, 97,53, 97,66, 6,66), fill:'#c3e0ff'} ] },
+  train:{ name:'기차', icon:'🚂', parts:()=>[
+    {pts:RING(20,64,12), fill:'#b9b2c9'}, {pts:RING(56,64,10), fill:'#b9b2c9'}, {pts:RING(80,64,10), fill:'#b9b2c9'},
+    {pts:BOX(64,27,15,16), fill:'#9fb8e8'}, {pts:BOX(6,21,40,45), fill:'#a8c8f0'},
+    {pts:BOX(43,40,53,26), fill:'#c3e0ff'} ] },
+  rocket:{ name:'로켓', icon:'🚀', parts:()=>[
+    {pts:PTS(37,56, 20,80, 20,93, 38,81), fill:'#ffc2c2'},
+    {pts:PTS(63,56, 80,80, 80,93, 62,81), fill:'#ffc2c2'},
+    {pts:PTS(50,3, 63,23, 65,62, 60,80, 40,80, 35,62, 37,23), fill:'#dfe6ff'},
+    {pts:RING(50,76,13), fill:'#dfe6ff'} ] },
+  butterfly:{ name:'나비', icon:'🦋', parts:()=>[
+    {pts:OVAL(30,36,23,18,-0.32), fill:'#ffd3ea'}, {pts:OVAL(70,36,23,18,0.32), fill:'#ffd3ea'},
+    {pts:OVAL(33,68,18,15,0.30), fill:'#ffc7e2'}, {pts:OVAL(67,68,18,15,-0.30), fill:'#ffc7e2'},
+    {pts:OVAL(50,52,6,27), fill:'#cdbcf2'} ] },
+  fish:{ name:'물고기', icon:'🐠', parts:()=>[
+    {pts:PTS(70,50, 97,28, 91,50, 97,72), fill:'#ffd2b3'},
+    {pts:OVAL(45,50,33,21), fill:'#bfe9f5'} ] },
+  bear:{ name:'곰돌이', icon:'🐻', parts:()=>[
+    {pts:RING(22,26,16), fill:'#e2c9ae'}, {pts:RING(78,26,16), fill:'#e2c9ae'},
+    {pts:RING(50,57,35,64), fill:'#f2ddc4'} ] },
+  cloud:{ name:'구름', icon:'☁️', parts:()=>[
+    {pts:RING(29,58,20), fill:'#e6f0ff'}, {pts:RING(52,45,27), fill:'#e6f0ff'},
+    {pts:RING(75,57,19), fill:'#e6f0ff'}, {pts:BOX(28,57,48,19), fill:'#e6f0ff'} ] },
+  crown:{ name:'왕관', icon:'👑', parts:()=>[
+    {pts:PTS(10,70, 15,26, 33,49, 50,20, 67,49, 85,26, 90,70), fill:'#ffdd8f'},
+    {pts:BOX(10,64,80,16), fill:'#ffc94d'} ] },
+  tree:{ name:'나무', icon:'🌳', parts:()=>[
+    {pts:BOX(42,66,16,26), fill:'#e2cdb3', deco:true},
+    {pts:PTS(50,6, 93,70, 7,70), fill:'#d9f0d9'} ] },
+  grid:{ name:'격자', icon:'🔳', kind:'grid' },
+  path:{ name:'모험 길', icon:'🛤️', kind:'path' },
+  rainbow:{ name:'무지개', icon:'🌈', kind:'rainbow' },
+};
+function bbox(pts){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  pts.forEach(p=>{ x0=Math.min(x0,p.x); y0=Math.min(y0,p.y); x1=Math.max(x1,p.x); y1=Math.max(y1,p.y); });
+  return {x0,y0,w:(x1-x0)||1,h:(y1-y0)||1};
+}
+
+/* ---- 칸 크기 계산 -------------------------------------------------------
+   좌표는 도형 자체의 0~1 공간, 거리는 'u 공간'(x는 판 너비, y는 판 높이를
+   너비 단위로 환산)에서 잰다. 실제 배치는 도형을 (1-d)배로 줄이고 사방에
+   지름의 절반만큼 여백을 주므로, 겹치지 않을 최대 지름은 아래 식으로 딱 떨어진다.
+      d = GAP·g / (1 + GAP·g)      (g = u 공간 최근접 거리)                */
+const GAP=.86;
+function minDist(pts,ar){
+  if(pts.length<2) return 1;
+  let m=Infinity;
+  for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++){
+    const dx=pts[i].x-pts[j].x, dy=(pts[i].y-pts[j].y)/ar;
+    const v=dx*dx+dy*dy; if(v<m) m=v;
+  }
+  return Math.sqrt(m);
+}
+/** 배치 결과를 마무리 — 칸 지름 d 와 여백 포함 판 비율 arEl 을 계산 */
+function finish(pts,ar,outline){
+  const g=minDist(pts,ar);
+  const d=Math.min(.26, GAP*g/(1+GAP*g));
+  return { pts, ar, d, arEl:1/((1-d)/ar + d), outline };
+}
+
+const BOW=['#ff8787','#ffa62b','#ffe066','#69db7c','#4dabf7','#b197fc'];
+
+/* ---- 마스크 -------------------------------------------------------------
+   모양을 격자 비트맵으로 만들어 둔다. 기본 모양(다각형 합집합)이든 사용자가
+   올린 그림이든 여기서부터는 똑같이 취급된다. 좌표는 u 공간(x 0~1).        */
+function maskFromParts(parts,MW=132){
+  const all=parts.flatMap(p=>p.pts), bb=bbox(all);
+  const ar=bb.w/bb.h, MH=Math.max(1,Math.round(MW/ar));
+  const bits=new Uint8Array(MW*MH);
+  const nm=p=>({ x:(p.x-bb.x0)/bb.w, y:(p.y-bb.y0)/bb.h/ar });   // u 공간
+  for(const part of parts){
+    if(part.deco) continue;                       // 장식 조각엔 스티커를 놓지 않음
+    const P=part.pts.map(nm);
+    for(let j=0;j<MH;j++){
+      const y=(j+.5)/MW, xs=[];
+      for(let i=0,k=P.length-1;i<P.length;k=i++){
+        const a=P[i], b=P[k];
+        if((a.y>y)!==(b.y>y)) xs.push((b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x);
+      }
+      xs.sort((u,v)=>u-v);
+      for(let m=0;m+1<xs.length;m+=2){
+        const i0=Math.max(0,Math.ceil(xs[m]*MW-.5)), i1=Math.min(MW-1,Math.floor(xs[m+1]*MW-.5));
+        for(let i=i0;i<=i1;i++) bits[j*MW+i]=1;
+      }
+    }
+  }
+  return {bits,MW,MH,ar:MW/MH,bb};
+}
+/** 가장자리로부터의 거리 (칸 단위) — 넘치는 칸을 고를 때 쓴다 */
+function maskDist(m){
+  if(m.dist) return m.dist;
+  const {bits,MW,MH}=m, D=new Float32Array(MW*MH);
+  for(let i=0;i<D.length;i++) D[i]=bits[i]?1e6:0;
+  const at=(i,j)=>(i<0||j<0||i>=MW||j>=MH)?0:D[j*MW+i];
+  for(let j=0;j<MH;j++) for(let i=0;i<MW;i++){ if(!bits[j*MW+i]) continue;
+    D[j*MW+i]=Math.min(D[j*MW+i], at(i-1,j)+1, at(i,j-1)+1, at(i-1,j-1)+1.414, at(i+1,j-1)+1.414); }
+  for(let j=MH-1;j>=0;j--) for(let i=MW-1;i>=0;i--){ if(!bits[j*MW+i]) continue;
+    D[j*MW+i]=Math.min(D[j*MW+i], at(i+1,j)+1, at(i,j+1)+1, at(i+1,j+1)+1.414, at(i-1,j+1)+1.414); }
+  return (m.dist=D);
+}
+
+/* ---- 마스크 안을 육각 배치로 채우기 -------------------------------------
+   하트·자동차처럼 오목한 곳이 있는 모양은 테두리를 따라 놓으면 반대편과
+   가까워져 칸이 아주 작아진다. 그래서 내부를 벌집 모양으로 채운다.         */
+function hexFill(m,n){
+  const {bits,MW,MH}=m, ar=m.ar, H=MH/MW;
+  const hit=(x,y)=>{ const i=(x*MW)|0, j=(y*MW)|0;
+    return i>=0 && j>=0 && i<MW && j<MH && bits[j*MW+i]===1; };
+  // x는 항상 0.5 를 기준으로 놓는다 → 도형이 좌우 대칭으로 채워진다
+  const gen=(g,oy)=>{
+    const dy=g*0.8660254, out=[], kMax=Math.ceil(.5/g)+1;
+    for(let r=0;;r++){
+      const y=oy+r*dy; if(y>H) break;
+      const half=(r&1)?.5:0;
+      for(let k=-kMax;k<=kMax;k++){
+        const x=.5+(k+half)*g;
+        if(x>=0 && x<=1 && hit(x,y)) out.push({x,y});
+      }
+    }
+    return out;
+  };
+  const bestAt=g=>{                                   // 줄 위치만 옮겨 가장 많이 들어가는 배치
+    const dy=g*0.8660254; let b=[];
+    for(let j=0;j<3;j++){ const s=gen(g, dy*(.08+j/3)); if(s.length>b.length) b=s; }
+    return b;
+  };
+  let ones=0; for(let i=0;i<bits.length;i++) ones+=bits[i];
+  const g0=Math.sqrt((ones/(MW*MW))/Math.max(1,n)/0.8660254);   // 면적 기준 첫 추정
+  let lo=g0*.30, hi=g0*2.6, keep=null;
+  for(let it=0;it<14;it++){                           // 개수를 채우는 가장 큰 간격 찾기
+    const mid=(lo+hi)/2, s=bestAt(mid);
+    if(s.length>=n){ keep=s; lo=mid; } else hi=mid;
+  }
+  if(!keep) keep=bestAt(g0*.30);
+  if(!keep || keep.length<n) return null;             // 못 채우면 호출측에서 대체
+  if(keep.length>n){
+    // 넘치면 가장자리에 걸친 칸부터 버리되, 좌우 짝을 같이 버려 대칭을 지킨다
+    const D=maskDist(m);
+    const far=p=>D[(((p.y*MW)|0)*MW) + ((p.x*MW)|0)] || 0;
+    const marked=keep.map(p=>({p,w:far(p)}));
+    const groups=new Map();
+    for(const o of marked){
+      const k=o.p.y.toFixed(6)+'|'+Math.abs(o.p.x-.5).toFixed(6);
+      if(!groups.has(k)) groups.set(k,[]);
+      groups.get(k).push(o);
+    }
+    const order=[...groups.values()].sort((a,b)=>
+      Math.min(...a.map(o=>o.w)) - Math.min(...b.map(o=>o.w)));
+    const drop=new Set(); let total=marked.length;
+    for(const g of order){ if(total<=n) break;
+      if(total-g.length>=n){ g.forEach(o=>drop.add(o)); total-=g.length; } }
+    if(total>n){                                      // 홀짝이 안 맞아 1개만 더 뺄 때
+      const rest=marked.filter(o=>!drop.has(o)).sort((a,b)=>a.w-b.w);
+      for(let i=0; total>n; i++){ drop.add(rest[i]); total--; }
+    }
+    keep=marked.filter(o=>!drop.has(o)).map(o=>o.p);
+  }
+  keep.sort((a,b)=> (a.y-b.y) || (a.x-b.x));           // 위→아래, 왼쪽→오른쪽 순서
+  return keep.map(p=>({x:p.x, y:p.y*ar}));            // 0~1 공간으로 되돌림
+}
+
+/* ---- 사용자가 올린 그림에서 모양 뽑아내기 ------------------------------
+   투명 PNG면 알파, 아니면 모서리 색을 배경으로 보고 실루엣을 잡는다.
+   가장 큰 덩어리만 남기고 안쪽 구멍은 메운 뒤, 실루엣에 딱 맞게 잘라낸다. */
+async function traceImage(dataUrl,MW=132){
+  const im=await loadImage(dataUrl);
+  const S=240, sc=Math.min(1,S/Math.max(im.width,im.height));
+  const w=Math.max(2,Math.round(im.width*sc)), h=Math.max(2,Math.round(im.height*sc));
+  const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+  const cx=cv.getContext('2d',{willReadFrequently:true});
+  cx.drawImage(im,0,0,w,h);
+  const D=cx.getImageData(0,0,w,h).data;
+
+  let hasAlpha=false;
+  for(let i=3;i<D.length;i+=4) if(D[i]<245){ hasAlpha=true; break; }
+  let isIn;
+  if(hasAlpha) isIn=i=>D[i*4+3]>110;
+  else{
+    const cs=[0, w-1, (h-1)*w, (h-1)*w+w-1].map(i=>[D[i*4],D[i*4+1],D[i*4+2]]);
+    const bg=[0,1,2].map(c=>cs.reduce((a,q)=>a+q[c],0)/cs.length);
+    isIn=i=>{ const r=D[i*4]-bg[0], g=D[i*4+1]-bg[1], b=D[i*4+2]-bg[2];
+      return r*r+g*g+b*b > 2600; };
+  }
+  const A=new Uint8Array(w*h);
+  for(let i=0;i<w*h;i++) A[i]=isIn(i)?1:0;
+
+  // 가장 큰 덩어리만 남김
+  const lab=new Int32Array(w*h).fill(-1); let bestId=-1,bestN=0,id=0;
+  const st=[];
+  for(let s=0;s<w*h;s++){
+    if(!A[s]||lab[s]>=0) continue;
+    let cnt=0; st.length=0; st.push(s); lab[s]=id;
+    while(st.length){ const p=st.pop(); cnt++;
+      const px=p%w, py=(p/w)|0;
+      if(px>0   && A[p-1] && lab[p-1]<0){ lab[p-1]=id; st.push(p-1); }
+      if(px<w-1 && A[p+1] && lab[p+1]<0){ lab[p+1]=id; st.push(p+1); }
+      if(py>0   && A[p-w] && lab[p-w]<0){ lab[p-w]=id; st.push(p-w); }
+      if(py<h-1 && A[p+w] && lab[p+w]<0){ lab[p+w]=id; st.push(p+w); }
+    }
+    if(cnt>bestN){ bestN=cnt; bestId=id; }
+    id++;
+  }
+  if(bestN < w*h*0.005) return null;                  // 알아볼 만한 덩어리가 없음
+  for(let i=0;i<w*h;i++) A[i]=(lab[i]===bestId)?1:0;
+
+  // 바깥에서 닿지 않는 0 = 안쪽 구멍 → 메움
+  const seen=new Uint8Array(w*h); st.length=0;
+  for(let x=0;x<w;x++){ st.push(x); st.push((h-1)*w+x); }
+  for(let y=0;y<h;y++){ st.push(y*w); st.push(y*w+w-1); }
+  while(st.length){ const p=st.pop();
+    if(p<0||p>=w*h||seen[p]||A[p]) continue;
+    seen[p]=1;
+    const px=p%w;
+    if(px>0) st.push(p-1);
+    if(px<w-1) st.push(p+1);
+    st.push(p-w); st.push(p+w);
+  }
+  for(let i=0;i<w*h;i++) if(!A[i] && !seen[i]) A[i]=1;
+
+  // 실루엣 경계 상자로 잘라내기
+  let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(A[y*w+x]){
+    if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+  const cw=x1-x0+1, ch=y1-y0+1;
+  const ar=cw/ch, MH=Math.max(1,Math.round(MW/ar));
+  const bits=new Uint8Array(MW*MH);
+  for(let j=0;j<MH;j++) for(let i=0;i<MW;i++){
+    const sxp=x0+Math.min(cw-1,Math.floor((i+.5)/MW*cw));
+    const syp=y0+Math.min(ch-1,Math.floor((j+.5)/MH*ch));
+    bits[j*MW+i]=A[syp*w+sxp];
+  }
+  if(!bits.some(v=>v)) return null;
+
+  // 화면에 깔 그림도 같은 영역으로 잘라 저장
+  const OW=Math.min(560,Math.round(im.width*(cw/w))), OH=Math.max(1,Math.round(OW/ar));
+  const oc=document.createElement('canvas'); oc.width=OW; oc.height=OH;
+  oc.getContext('2d').drawImage(im, x0/w*im.width, y0/h*im.height, cw/w*im.width, ch/h*im.height, 0,0,OW,OH);
+  return { bits, MW, MH, ar:MW/MH, png:oc.toDataURL('image/png') };
+}
+
+const layoutCache=new Map();
+/**
+ * 판 배치 계산 (같은 모양·개수는 캐시).
+ * @returns {{pts:{x,y}[], ar:number, d:number, arEl:number, outline:string}}
+ */
+function layout(shape,n){
+  n=clamp(n|0,1,200);
+  const key=shape+':'+n;
+  if(!layoutCache.has(key)) layoutCache.set(key,buildLayout(shape,n));
+  return layoutCache.get(key);
+}
+
+/** 내 그림 모양 (state.shapes) → 마스크. 비트열은 한 번만 풀어서 캐시 */
+const customMasks=new Map();
+function customShape(id){
+  const s=(state.shapes||[]).find(x=>x.id===id);
+  if(!s) return null;
+  if(!customMasks.has(id)){
+    const bits=new Uint8Array(s.mw*s.mh);
+    for(let i=0;i<bits.length;i++) bits[i]=s.bits.charCodeAt(i)===49?1:0;
+    customMasks.set(id,{bits,MW:s.mw,MH:s.mh,ar:s.mw/s.mh});
+  }
+  return { def:s, mask:customMasks.get(id) };
+}
+function forgetShape(id){ customMasks.delete(id);
+  [...layoutCache.keys()].forEach(k=>{ if(k.startsWith(id+':')) layoutCache.delete(k); }); }
+
+function buildLayout(shape,n){
+  const XY=p=>`${(p.x*100).toFixed(2)},${(p.y*100).toFixed(2)}`;
+
+  // 내가 올린 그림으로 만든 모양
+  const cs=customShape(shape);
+  if(cs){
+    const pts=hexFill(cs.mask,n) ||
+      [...Array(n)].map((_,i)=>({x:.5, y:n===1?.5:i/(n-1)}));
+    const f=finish(pts, cs.mask.ar, '');
+    f.img=cs.def.imageId;
+    return f;
+  }
+
+  const S=SHAPES[shape]||SHAPES.grid;
+
+  // 조각들의 합집합으로 정의된 모양 (하트·자동차·기차 …)
+  if(S.parts){
+    const parts=S.parts();
+    const bb=bbox(parts.flatMap(p=>p.pts));
+    const nm=p=>({x:(p.x-bb.x0)/bb.w, y:(p.y-bb.y0)/bb.h});
+    const outline=parts.map(p=>
+      `<path class="sil" fill="${p.fill||'#efe7ff'}" d="M${p.pts.map(q=>XY(nm(q))).join('L')}Z"/>`).join('');
+    const mask=maskFromParts(parts);
+    const pts=hexFill(mask,n) ||
+      [...Array(n)].map((_,i)=>({x:.5, y:n===1?.5:i/(n-1)}));
+    return finish(pts, bb.w/bb.h, outline);
+  }
+
+  const split=(w,total)=>{                       // total개를 가중치대로 나눔
+    const s=w.reduce((a,b)=>a+b,0);
+    const c=w.map(x=>Math.floor(total*x/s));
+    let rest=total-c.reduce((a,b)=>a+b,0);
+    for(let i=0;rest>0;i=(i+1)%c.length){ c[i]++; rest--; }
+    return c;
+  };
+  const best=cands=>{                            // 비율이 같은 후보 중 칸이 제일 큰 것
+    let b=null;
+    for(const c of cands){ const f=finish(c.pts,c.ar,c.outline); if(!b||f.d>b.d) b=f; }
+    return b;
+  };
+
+  if(S.kind==='grid'||S.kind==='path'){
+    const road=S.kind==='path';
+    const cols=Math.max(2,Math.ceil(Math.sqrt(n*(road?1.5:1.15))));
+    const rows=Math.max(1,Math.ceil(n/cols));
+    const ar=rows>1 ? (cols-1)/(rows-1) : Math.max(1,cols-1);
+    const pts=[];
+    for(let i=0;i<n;i++){
+      const r=Math.floor(i/cols);
+      let c=i-r*cols;
+      if(road){ if(r%2) c=cols-1-c; }
+      else { c += (cols-Math.min(cols,n-r*cols))/2; }   // 마지막 줄 가운데 정렬
+      pts.push({ x: cols>1 ? c/(cols-1) : .5, y: rows>1 ? r/(rows-1) : .5 });
+    }
+    const seq=pts.map(XY).join('L');
+    return finish(pts, ar,
+      road ? `<path class="road" d="M${seq}"/><path class="roadline" d="M${seq}"/>` : '');
+  }
+
+  // rainbow — 반원 호를 몇 겹 쓸지도 후보로 두고 가장 넓게 퍼지는 쪽을 고른다
+  const cands=[];
+  for(let a=1;a<=4;a++){
+    const step=Math.min(.30,.72/Math.max(1,a-1));
+    const radii=[...Array(a)].map((_,i)=>1-i*step);
+    const counts=split(radii,n);
+    if(counts.some(c=>c<2)) continue;
+    const pts=[]; let outline='';
+    radii.forEach((r,i)=>{
+      const cnt=counts[i];
+      for(let j=0;j<cnt;j++){
+        const u=cnt===1?.5:j/(cnt-1), ang=Math.PI-u*Math.PI;
+        pts.push({ x:.5+Math.cos(ang)*.5*r, y:1-Math.sin(ang)*r });
+      }
+      outline+=`<path class="bow" style="stroke:${BOW[i%6]}" `+
+               `d="M${(50-50*r).toFixed(2)},100 A${(50*r).toFixed(2)},${(100*r).toFixed(2)} 0 0 1 ${(50+50*r).toFixed(2)},100"/>`;
+    });
+    cands.push({ pts, ar:2, outline });
+  }
+  if(!cands.length){
+    const pts=[...Array(n)].map((_,j)=>{ const u=n===1?.5:j/(n-1), ang=Math.PI-u*Math.PI;
+      return {x:.5+Math.cos(ang)*.5, y:1-Math.sin(ang)}; });
+    cands.push({ pts, ar:2, outline:`<path class="bow" style="stroke:${BOW[0]}" d="M0,100 A50,100 0 0 1 100,100"/>` });
+  }
+  return best(cands);
+}
+
+/* ---------------------------------------------------------------- 렌더 */
+function render(){ renderKidTabs(); renderBoardTabs(); renderGoal(); renderBoard(); renderTray(); }
+
+function renderKidTabs(){
+  const box=$('#kidTabs'); const k=curKid();
+  if(k) document.documentElement.style.setProperty('--kid',k.color);
+  box.innerHTML = state.kids.map(x=>`
+    <button class="kid-tab ${x.id===state.ui.kidId?'on':''}" data-kid="${x.id}"
+      style="--c:${x.color};${x.id===state.ui.kidId?`background:${x.color}`:''}">
+      <span class="av">${esc(x.emoji)}</span>${esc(x.name)}
+    </button>`).join('') +
+    `<button class="kid-tab" id="addKid" style="color:var(--accent)">＋</button>`;
+}
+
+function renderBoardTabs(){
+  const k=curKid(), b=curBoard();
+  $('#boardTabs').innerHTML = (k?k.boards:[]).map(x=>`
+    <button class="btab ${b&&x.id===b.id?'on':''} ${isDone(x)?'done':''}" data-board="${x.id}">
+      ${esc(x.title)}<span class="cnt">${filled(x)}/${x.count}</span>
+      ${b&&x.id===b.id?'<span style="font-size:12px;opacity:.85">✏️</span>':''}
+    </button>`).join('') + `<button class="btab add" id="addBoard">＋</button>`;
+}
+
+function renderGoal(){
+  const b=curBoard(), box=$('#goal');
+  if(!b){ box.className='goal empty'; box.innerHTML=`<div class="gtxt">칭찬판을 만들어 주세요</div>`; return; }
+  const f=filled(b), pct=b.count? Math.round(f/b.count*100):0;
+  const hasGoal=!!(b.goal||'').trim();
+  box.className='goal'+(hasGoal?'':' empty');
+  const sparks = hasGoal ? [[6,'12%'],[16,'86%'],[70,'46%'],[4,'66%'],[62,'22%']]
+      .map(([top,left],i)=>`<span class="spark" style="top:${top}%;left:${left};animation-delay:${i*.42}s">✨</span>`).join('') : '';
+  box.innerHTML = `${sparks}
+    <div class="glab">🎯 목표</div>
+    <div class="gtxt">${hasGoal?esc(b.goal):'목표를 정해볼까요? (탭 이름을 눌러 설정)'}</div>
+    <div class="pbar"><div class="pfill" style="width:${pct}%"></div></div>
+    <div class="pmeta"><span><b>${f}</b> / ${b.count}장</span>
+      <span>${isDone(b)?'🎉 다 모았어요!':`${b.count-f}장 더 모으면 성공!`}</span></div>`;
+}
+
+function renderBoard(){
+  const el=$('#board'), b=curBoard();
+  if(!b){ el.innerHTML=''; el.style.width='0'; return; }
+  const L=layout(b.shape,b.count);
+  el._aspect=L.arEl; el._d=L.d;
+  el.className='board'+(isDone(b)?' done':'');
+
+  // 도형을 (1-d)배로 줄이고 사방에 지름 절반의 여백 → 칸이 판 밖으로 안 나감
+  const sx=1-L.d, sy=(1-L.d)*L.arEl/L.ar;
+  const px=p=>(L.d/2 + p.x*sx)*100, py=p=>(L.d*L.arEl/2 + p.y*sy)*100;
+
+  const nextIdx = b.slots.findIndex(s=>!s);
+  const cells = L.pts.map((p,i)=>{
+    const s=b.slots[i];
+    const inner = !s ? `<div class="hole">${i+1}</div>`
+      : s.t==='e' ? `<div class="emo">${esc(s.v)}</div>`
+      : `<img src="${imgSrc(s.id)}" alt="">`;
+    return `<button class="slot ${s?'filled':''} ${i===nextIdx&&!isDone(b)?'next':''} ${i===justAdded?'pop':''}"
+      style="left:${px(p).toFixed(2)}%;top:${py(p).toFixed(2)}%" data-slot="${i}">${inner}</button>`;
+  }).join('');
+
+  // 내 그림 모양이면 그림 자체를 실루엣으로 깐다 (칸이 놓이는 영역과 정확히 일치)
+  const silImg = L.img ? `<img class="silimg" src="${imgSrc(L.img)}" alt="" style="`+
+      `left:${(L.d/2*100).toFixed(2)}%;top:${(L.d*L.arEl/2*100).toFixed(2)}%;`+
+      `width:${(sx*100).toFixed(2)}%;height:${(sy*100).toFixed(2)}%">` : '';
+
+  el.innerHTML = `
+    <div class="bg"></div>${silImg}
+    <svg class="outline" viewBox="0 0 100 100" preserveAspectRatio="none"><g transform="translate(${(50*L.d).toFixed(3)},${(50*L.d*L.arEl).toFixed(3)}) scale(${sx.toFixed(5)},${sy.toFixed(5)})">${L.outline}</g></svg>
+    ${isDone(b)?'<div class="ribbon">🏆 완성! 참 잘했어요</div>':''}
+    ${cells}`;
+  justAdded=-1;
+  sizeBoard();
+  requestAnimationFrame(sizeBoard);   // 형제 요소 높이 변화 후 다시 맞춤
+  setTimeout(sizeBoard,40);           // 백그라운드 탭에서는 rAF가 안 돌 수 있음
+}
+
+/* 판을 남는 공간에 딱 맞게(비율 유지) 키운다.
+   최초 페인트 전에는 영역 높이가 0이라 다음 프레임에 다시 잰다. */
+let sizeTries=0;
+function sizeBoard(){
+  const el=$('#board'), area=$('#boardArea');
+  const ar=el._aspect||0; if(!ar) return;
+  const cs=getComputedStyle(area);
+  const aw=area.clientWidth  - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const ah=area.clientHeight - parseFloat(cs.paddingTop)  - parseFloat(cs.paddingBottom);
+  const w=Math.min(aw, ah*ar, 560);
+  if(!(w>40)){                       // 아직 레이아웃 전 — 다시 시도
+    if(sizeTries++<20){ requestAnimationFrame(sizeBoard); setTimeout(sizeBoard,40); }
+    return;
+  }
+  sizeTries=0;
+  el.style.width=w+'px'; el.style.height=(w/ar)+'px';
+  el.style.setProperty('--dpx',(w*(el._d||.14)).toFixed(2)+'px');   // 칸 지름(실제 px)
+}
+
+function renderTray(){
+  const sel=state.ui.stickerId;
+  $('#tray').innerHTML = state.stickers.map(s=>`
+    <button class="stk ${s.id===sel?'on':''}" data-stk="${s.id}">
+      ${s.t==='e'?esc(s.v):`<img src="${imgSrc(s.id)}" alt="">`}
+    </button>`).join('') + `<button class="stk add" id="addStk">＋</button>`;
+  const s=state.stickers.find(x=>x.id===sel);
+  $('#trayHint').textContent = s ? '고른 스티커를 빈 칸에 붙여요' : '붙일 스티커를 골라요';
+}
+
+/* ---------------------------------------------------------------- 스티커 붙이기 */
+function placeSticker(idx){
+  const b=curBoard(); if(!b) return;
+  // 붙은 스티커는 실수로 눌러도 아무 일 없게 — 떼려면 꾹 누르기
+  if(b.slots[idx]){ sfxTap(); toast('스티커를 꾹 누르면 떼어낼 수 있어요'); return; }
+  const s=state.stickers.find(x=>x.id===state.ui.stickerId) || state.stickers[0];
+  if(!s){ toast('먼저 스티커를 추가해 주세요'); return; }
+  b.slots[idx] = s.t==='e' ? {t:'e',v:s.v,at:Date.now()} : {t:'i',id:s.id,at:Date.now()};
+  justAdded=idx; sfxPop(); buzz(12); save();
+  renderGoal(); renderBoardTabs(); renderBoard();
+  if(isDone(b)) setTimeout(()=>celebrate(b),480);
+}
+function askRemove(idx){
+  const b=curBoard();
+  openSheet('스티커를 뗄까요?',`
+    <div class="hint">잘못 붙였을 때만 떼어 주세요.</div>
+    <div class="row"><button class="btn ghost" data-x>그냥 둘래요</button>
+      <button class="btn warn" id="doRm">떼어내기</button></div>`);
+  $('#doRm').onclick=()=>{ b.slots[idx]=null; sfxOff(); save(); closeSheet(); renderGoal(); renderBoardTabs(); renderBoard(); };
+}
+
+/* ---------------------------------------------------------------- 축하 */
+function celebrate(b){
+  sfxWin(); buzz([0,60,60,60,60,120]);
+  const k=curKid();
+  $('#celeb').classList.add('on');
+  $('#celeb').innerHTML=`
+    <div class="card">
+      <div class="tro">🏆</div>
+      <h2>${esc(k.name)}(이) 최고!</h2>
+      <div class="sub">${esc(b.title)} · 스티커 ${b.count}장 완성 🎉</div>
+      ${ (b.goal||'').trim() ? `<div class="gl">🎯 ${esc(b.goal)}<br><span style="font-size:12px;font-weight:700">약속 지킬 시간이에요!</span></div>`:''}
+      <div class="row" style="flex-direction:column;gap:8px">
+        <button class="btn pri" id="cArc">🗂️ 보관하고 새 판 시작</button>
+        <button class="btn ghost" id="cClose">조금 더 볼래요</button>
+      </div>
+    </div>`;
+  confetti(2600);
+  const shut=()=>{ $('#celeb').classList.remove('on'); $('#celeb').innerHTML=''; };
+  $('#cClose').onclick=shut;
+  $('#cArc').onclick=()=>{ shut(); archiveBoard(b); };
+}
+
+function archiveBoard(b){
+  const k=curKid();
+  k.archive.unshift({ id:uid('a'), title:b.title, goal:b.goal, shape:b.shape, count:b.count,
+                      slots:b.slots.slice(), completedAt:Date.now() });
+  b.slots=Array(b.count).fill(null); b.createdAt=Date.now();
+  save(); render(); toast('🗂️ 아카이브에 보관했어요. 새 판 시작!');
+}
+
+/* 색종이 */
+let fxRAF=null;
+function confetti(ms=2200){
+  const cv=$('#fx'), cx=cv.getContext('2d');
+  const dpr=Math.min(2,devicePixelRatio||1);
+  cv.width=innerWidth*dpr; cv.height=innerHeight*dpr; cx.scale(dpr,dpr);
+  cv.style.display='block';
+  const COL=['#ff8787','#ffa62b','#ffe066','#69db7c','#4dabf7','#b197fc','#ff8ac4'];
+  const P=[...Array(150)].map(()=>({
+    x:Math.random()*innerWidth, y:-20-Math.random()*innerHeight*.6,
+    w:6+Math.random()*7, h:9+Math.random()*10,
+    vy:2.2+Math.random()*3.4, vx:-1.4+Math.random()*2.8,
+    a:Math.random()*TAU, va:-.18+Math.random()*.36, c:COL[(Math.random()*COL.length)|0]
+  }));
+  const t0=performance.now();
+  cancelAnimationFrame(fxRAF);
+  (function step(t){
+    cx.clearRect(0,0,innerWidth,innerHeight);
+    P.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.a+=p.va; p.vx+=Math.sin(p.y/40)*.02;
+      cx.save(); cx.translate(p.x,p.y); cx.rotate(p.a); cx.fillStyle=p.c;
+      cx.fillRect(-p.w/2,-p.h/2,p.w,p.h); cx.restore(); });
+    if(t-t0<ms) fxRAF=requestAnimationFrame(step);
+    else { cx.clearRect(0,0,innerWidth,innerHeight); cv.style.display='none'; }
+  })(t0);
+}
+
+let toastT=null;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2200); }
+
+/* ---------------------------------------------------------------- 시트 */
+let sheetCleanup=null;
+function runCleanup(){ const c=sheetCleanup; sheetCleanup=null; if(c) try{ c(); }catch(e){} }
+function openSheet(title,html,cleanup){
+  runCleanup(); sheetCleanup=cleanup||null;
+  $('#sheetTitle').textContent=title;
+  $('#sheetBody').onclick=null;          // 이전 시트의 위임 핸들러 제거
+  $('#sheetBody').innerHTML=html;
+  $('#sheet').classList.add('on'); $('#backdrop').classList.add('on');
+  $('#sheetBody').scrollTop=0;
+}
+function closeSheet(){ runCleanup(); $('#sheet').classList.remove('on'); $('#backdrop').classList.remove('on'); }
+$('#backdrop').onclick=closeSheet; $('#sheetClose').onclick=closeSheet;
+document.addEventListener('click',e=>{ if(e.target.closest('[data-x]')) closeSheet(); });
+
+/* ---------------------------------------------------------------- 판 모양 고르기 */
+function shapeTiles(sel){
+  const builtin=Object.entries(SHAPES).map(([k,s])=>
+    `<button class="shape ${sel===k?'on':''}" data-shape="${k}"><span class="i">${s.icon}</span>${esc(s.name)}</button>`).join('');
+  const mine=(state.shapes||[]).map(s=>
+    `<button class="shape mine ${sel===s.id?'on':''}" data-shape="${s.id}">
+       <span class="i"><img src="${imgSrc(s.imageId)}" alt=""></span>${esc(s.name)}
+       <span class="shdel" data-shdel="${s.id}">✕</span>
+     </button>`).join('');
+  return builtin + mine +
+    `<button class="shape add" id="fShapeAdd"><span class="i">＋</span>내 그림</button>`;
+}
+
+/** 그림을 받아 실루엣을 뽑고 새 판 모양으로 등록 */
+function addShapeFromImage(onDone){
+  pickFiles(async files=>{
+    toast('그림에서 모양을 뽑는 중…');
+    let traced=null;
+    try{ traced=await traceImage(await readFileDataURL(files[0])); }catch(e){}
+    if(!traced){ toast('이 그림에서는 모양을 찾지 못했어요 😢'); return; }
+    const imageId=uid('img');
+    IMG.set(imageId,traced.png); await DB.set('img',imageId,traced.png);
+    const name=(files[0].name||'내 그림').replace(/\.[^.]+$/,'').slice(0,8) || '내 그림';
+    const sh={ id:uid('sh'), name, imageId, mw:traced.MW, mh:traced.MH,
+               bits:Array.from(traced.bits,v=>v?'1':'0').join('') };
+    (state.shapes ||= []).push(sh);
+    save();
+    toast(`‘${name}’ 모양을 만들었어요!`);
+    onDone?.(sh.id);
+  },false);
+}
+
+/** 내 그림 모양 삭제 — 보관함에서 쓰는 중이면 남겨둔다 */
+async function deleteCustomShape(id){
+  const used = state.kids.some(k=>k.archive.some(a=>a.shape===id));
+  if(used){ toast('보관함에 이 모양의 판이 있어서 지울 수 없어요'); return false; }
+  const sh=(state.shapes||[]).find(s=>s.id===id); if(!sh) return false;
+  state.kids.forEach(k=>k.boards.forEach(b=>{ if(b.shape===id) b.shape='heart'; }));
+  state.shapes=state.shapes.filter(s=>s.id!==id);
+  forgetShape(id); save(); render(); await gcImage(sh.imageId);
+  toast('모양을 지웠어요'); return true;
+}
+
+/* ---------------------------------------------------------------- 칭찬판 설정 */
+function boardSheet(board){
+  const k=curKid(); const isNew=!board;
+  const b = board || newBoard('','');
+  openSheet(isNew?'새 칭찬판 만들기':'칭찬판 설정',`
+    <div class="field"><label>탭 이름</label>
+      <input class="inp" id="fTitle" maxlength="14" placeholder="예) 약 먹기, 하루 잘 보내기" value="${esc(b.title)}"></div>
+    <div class="field"><label>🎯 목표 (판 맨 위에 반짝반짝 표시돼요)</label>
+      <textarea class="inp" id="fGoal" rows="2" maxlength="60" placeholder="예) 다 모으면 키즈카페 가기!">${esc(b.goal)}</textarea></div>
+    <div class="field"><label>판 모양</label>
+      <div class="shapes" id="fShape">${shapeTiles(b.shape)}</div>
+      <div class="hint" style="margin-top:8px">＋ 를 눌러 좋아하는 그림(자동차·캐릭터 등)을 넣으면
+        그 모양대로 스티커 칸이 만들어져요. 배경이 투명한 PNG가 제일 깔끔합니다.</div></div>
+    <div class="field"><label>스티커 칸 수 — <span id="fCntLbl">${b.count}</span>장</label>
+      <input class="rng" type="range" id="fCnt" min="4" max="48" step="1" value="${b.count}"></div>
+    <div class="row" style="margin-top:6px">
+      ${isNew?'':'<button class="btn warn" id="fDel">판 삭제</button>'}
+      <button class="btn pri" id="fSave">${isNew?'만들기':'저장'}</button>
+    </div>
+    ${isNew?'':`<div class="row" style="margin-top:8px">
+      <button class="btn ghost" id="fReset">스티커 모두 떼고 새로 시작</button></div>`}
+  `);
+
+  // 저장하기 전까지는 원본 board를 건드리지 않는다
+  let shape=b.shape, cnt=b.count;
+  const paint=()=>{ $('#fShape').innerHTML=shapeTiles(shape); };
+
+  $('#fShape').onclick=async e=>{
+    if(e.target.closest('#fShapeAdd')) return addShapeFromImage(s=>{ shape=s; paint(); });
+    const del=e.target.closest('[data-shdel]');
+    if(del){ e.stopPropagation(); const id=del.dataset.shdel;
+      const gone=await deleteCustomShape(id);
+      if(gone && shape===id) shape='heart';
+      paint(); return; }
+    const t=e.target.closest('[data-shape]'); if(!t) return;
+    shape=t.dataset.shape; sfxTap(); paint();
+  };
+  $('#fCnt').oninput=e=>{ cnt=+e.target.value; $('#fCntLbl').textContent=cnt; };
+
+  $('#fSave').onclick=()=>{
+    b.title=$('#fTitle').value.trim()||'칭찬판';
+    b.goal=$('#fGoal').value.trim(); b.shape=shape;
+    if(cnt!==b.count){ const old=b.slots.slice(); b.count=cnt; b.slots=Array(cnt).fill(null);
+      for(let i=0;i<Math.min(cnt,old.length);i++) b.slots[i]=old[i]; }
+    if(isNew){ k.boards.push(b); state.ui.boardId[k.id]=b.id; }
+    save(); closeSheet(); render();
+  };
+  const del=$('#fDel'); if(del) del.onclick=()=>{
+    openSheet('칭찬판 삭제',`<div class="hint">‘${esc(b.title)}’ 판과 붙인 스티커가 모두 사라져요. 아카이브에 보관한 판은 그대로 남아요.</div>
+      <div class="row"><button class="btn ghost" data-x>취소</button><button class="btn warn" id="ok">삭제할래요</button></div>`);
+    $('#ok').onclick=()=>{
+      k.boards=k.boards.filter(x=>x.id!==b.id); delete state.ui.boardId[k.id];
+      save(); closeSheet(); render(); toast('판을 삭제했어요'); };
+  };
+  const rs=$('#fReset'); if(rs) rs.onclick=()=>{
+    openSheet('새로 시작할까요?',`<div class="hint">붙인 스티커를 모두 떼고 빈 판으로 만들어요. 보관하려면 먼저 아카이브에 저장해 주세요.</div>
+      <div class="row"><button class="btn ghost" data-x>취소</button>
+        <button class="btn" id="okArc">보관 후 비우기</button>
+        <button class="btn warn" id="okRm">그냥 비우기</button></div>`);
+    $('#okArc').onclick=()=>{ closeSheet(); archiveBoard(b); };
+    $('#okRm').onclick=()=>{ b.slots=Array(b.count).fill(null); save(); closeSheet(); render(); toast('빈 판으로 시작해요'); };
+  };
+}
+
+/* ---------------------------------------------------------------- 스티커 관리 */
+function stickerSheet(){
+  openSheet('스티커 꾸미기',`
+    <div class="hint">PNG 파일(배경 투명 그림)을 넣으면 그대로 스티커가 돼요. 이모지도 추가할 수 있어요.</div>
+    <div class="row" style="margin-bottom:14px">
+      <button class="btn pri" id="upStk">🖼️ PNG 넣기</button>
+      <button class="btn" id="addEmo">😀 이모지 추가</button>
+    </div>
+    <div class="sec-t">내 스티커 (${state.stickers.length}개) — 눌러서 삭제</div>
+    <div class="pick-grid" id="stkGrid">${state.stickers.map(s=>`
+      <div class="pick" data-del="${s.id}">${s.t==='e'?esc(s.v):`<img src="${imgSrc(s.id)}" alt="">`}
+        <span class="del">✕</span></div>`).join('')}</div>`);
+
+  $('#upStk').onclick=()=>pickFiles(async files=>{
+    let n=0;
+    for(const f of files){ try{ const id=await storeImage(f,{max:256,keepAlpha:true});
+      state.stickers.push({id,t:'i'}); n++; }catch(e){} }
+    save(); renderTray(); stickerSheet(); toast(`스티커 ${n}개를 추가했어요`);
+  },true);
+
+  $('#addEmo').onclick=()=>{
+    openSheet('이모지 스티커 추가',`
+      <div class="field"><label>이모지를 붙여넣거나 입력하세요 (여러 개 가능)</label>
+        <input class="inp" id="emoIn" placeholder="예) 🐰🌻🎁" style="font-size:24px;text-align:center"></div>
+      <div class="row"><button class="btn ghost" data-x>취소</button><button class="btn pri" id="emoOk">추가</button></div>`);
+    setTimeout(()=>$('#emoIn')?.focus(),250);   // 그 사이 시트가 바뀌었을 수 있음
+    $('#emoOk').onclick=()=>{
+      const raw=$('#emoIn').value.trim(); if(!raw){ closeSheet(); return; }
+      const chars=[...new Intl.Segmenter().segment(raw)].map(x=>x.segment).filter(c=>c.trim());
+      chars.forEach(v=>state.stickers.push({id:uid('s'),t:'e',v}));
+      save(); renderTray(); stickerSheet(); toast(`스티커 ${chars.length}개를 추가했어요`);
+    };
+  };
+
+  $('#stkGrid').onclick=async e=>{
+    const t=e.target.closest('[data-del]'); if(!t) return;
+    const id=t.dataset.del;
+    if(state.stickers.length<=1){ toast('스티커는 최소 1개 있어야 해요'); return; }
+    state.stickers=state.stickers.filter(s=>s.id!==id);
+    if(state.ui.stickerId===id) state.ui.stickerId=state.stickers[0].id;
+    save(); await gcImage(id); renderTray(); stickerSheet();
+  };
+}
+
+/* ---------------------------------------------------------------- 아카이브 */
+function archiveSheet(){
+  const k=curKid(), list=k.archive||[];
+  openSheet(`🗂️ ${k.name}의 보관함`, list.length ? `
+    <div class="hint">완성한 칭찬판이에요. 오래 남겨두고 볼 수 있어요.</div>
+    <div class="arc-grid" id="arcGrid">${list.map(a=>`
+      <div class="arc" data-arc="${a.id}">
+        <span class="del" data-adel="${a.id}">✕</span>
+        ${miniHTML(a)}
+        <div class="at">${esc(a.title)}</div>
+        ${(a.goal||'').trim()?`<div class="ag">🎯 ${esc(a.goal)}</div>`:''}
+        <div class="ad">${fmtDate(a.completedAt)} · ${a.count}장</div>
+      </div>`).join('')}</div>`
+    : `<div class="empty-msg">아직 보관한 판이 없어요.<br>스티커를 다 모으면 여기에 쌓여요! 🌟</div>`);
+
+  const g=$('#arcGrid'); if(!g) return;
+  g.onclick=async e=>{
+    const d=e.target.closest('[data-adel]');
+    if(d){ const id=d.dataset.adel;
+      const it=k.archive.find(a=>a.id===id); const imgs=(it?.slots||[]).filter(s=>s&&s.t==='i').map(s=>s.id);
+      k.archive=k.archive.filter(a=>a.id!==id); save(); archiveSheet();
+      for(const i of new Set(imgs.filter(Boolean))) await gcImage(i);
+      return; }
+    const c=e.target.closest('[data-arc]'); if(!c) return;
+    const a=k.archive.find(x=>x.id===c.dataset.arc); if(a) archiveView(a);
+  };
+}
+/** 보관함 미리보기 — 실제 판과 같은 비율·같은 배치로 축소해 그린다 */
+function miniHTML(a,extra=''){
+  const L=layout(a.shape,a.count);
+  const sx=1-L.d, sy=(1-L.d)*L.arEl/L.ar, dw=L.d*100, dh=L.d*L.arEl*100;
+  const inner=(L.img?`<img class="bgi" src="${imgSrc(L.img)}" alt="" style="opacity:.6;`+
+      `left:${(L.d/2*100).toFixed(1)}%;top:${(L.d*L.arEl/2*100).toFixed(1)}%;`+
+      `width:${(sx*100).toFixed(1)}%;height:${(sy*100).toFixed(1)}%">`:'') +
+    L.pts.map((p,i)=>{ const s=a.slots[i]; if(!s) return '';
+      const st=`left:${((L.d/2+p.x*sx)*100).toFixed(1)}%;top:${((L.d*L.arEl/2+p.y*sy)*100).toFixed(1)}%`
+             + `;width:${dw.toFixed(1)}%;height:${dh.toFixed(1)}%`;
+      return s.t==='e' ? `<i style="${st};font-size:${(dw*.72).toFixed(1)}cqw">${esc(s.v)}</i>`
+                       : `<img class="mi" src="${imgSrc(s.id)}" style="${st}" alt="">`; }).join('');
+  return `<div class="mini" style="aspect-ratio:${L.arEl.toFixed(3)};${extra}">${inner}</div>`;
+}
+function archiveView(a){
+  openSheet(esc(a.title), `
+    ${(a.goal||'').trim()?`<div class="gl" style="background:#fff8ec;border-radius:16px;padding:12px;font-weight:800;color:#8a5a00;margin-bottom:12px">🎯 ${esc(a.goal)}</div>`:''}
+    ${miniHTML(a,'border-radius:20px;background:#faf8ff')}
+    <div class="hint" style="margin-top:10px;text-align:center">${fmtDate(a.completedAt)} 완성 · 스티커 ${a.count}장 🏆</div>
+    <div class="row"><button class="btn ghost" data-x>닫기</button></div>`);
+}
+
+/* ---------------------------------------------------------------- 아이 설정 / 전체 설정 */
+function kidSheet(kid){
+  const isNew=!kid;
+  const k = kid || { id:uid('k'), name:'', color:PALETTE[state.kids.length%PALETTE.length], emoji:'🐣', boards:[], archive:[] };
+  openSheet(isNew?'아이 추가':'아이 설정',`
+    <div class="field"><label>이름</label>
+      <input class="inp" id="kName" maxlength="10" placeholder="이름" value="${esc(k.name)}"></div>
+    <div class="field"><label>캐릭터</label>
+      <div class="chips" id="kEmo">${['🦕','🦄','🐣','🐶','🐱','🐰','🐻','🦊','🐼','🐧','🦁','🐢'].map(e=>
+        `<button class="chip ${k.emoji===e?'on':''}" data-e="${e}" style="font-size:21px">${e}</button>`).join('')}</div></div>
+    <div class="field"><label>색깔</label>
+      <div class="chips" id="kCol">${PALETTE.map(c=>
+        `<button class="dot ${k.color===c?'on':''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div></div>
+    <div class="row">
+      ${isNew||state.kids.length<=1?'':'<button class="btn warn" id="kDel">삭제</button>'}
+      <button class="btn pri" id="kSave">${isNew?'추가':'저장'}</button></div>`);
+  let emoji=k.emoji, color=k.color;
+  $('#kEmo').onclick=e=>{ const t=e.target.closest('[data-e]'); if(!t) return; emoji=t.dataset.e;
+    $$('#kEmo .chip').forEach(x=>x.classList.toggle('on',x===t)); sfxTap(); };
+  $('#kCol').onclick=e=>{ const t=e.target.closest('[data-c]'); if(!t) return; color=t.dataset.c;
+    $$('#kCol .dot').forEach(x=>x.classList.toggle('on',x===t)); sfxTap(); };
+  $('#kSave').onclick=()=>{
+    k.name=$('#kName').value.trim()||'우리 아이'; k.emoji=emoji; k.color=color;
+    if(isNew){ k.boards=[newBoard('칭찬 스티커','')]; state.kids.push(k); state.ui.kidId=k.id; }
+    save(); closeSheet(); render();
+  };
+  const kd=$('#kDel'); if(kd) kd.onclick=()=>{
+    openSheet('아이 삭제',`<div class="hint">‘${esc(k.name)}’의 칭찬판과 보관함이 모두 사라져요. 되돌릴 수 없어요.</div>
+      <div class="row"><button class="btn ghost" data-x>취소</button><button class="btn warn" id="ok">삭제</button></div>`);
+    $('#ok').onclick=()=>{ state.kids=state.kids.filter(x=>x.id!==k.id);
+      if(state.ui.kidId===k.id) state.ui.kidId=state.kids[0].id;
+      save(); closeSheet(); render(); };
+  };
+}
+
+function settingsSheet(){
+  openSheet('설정',`
+    <div class="sec-t">아이 관리</div>
+    ${state.kids.map(k=>`<div class="list-item" data-kid2="${k.id}">
+        <span style="font-size:22px">${esc(k.emoji)}</span><span class="nm">${esc(k.name)}</span>
+        <span style="width:16px;height:16px;border-radius:50%;background:${k.color}"></span>
+        <span style="color:var(--muted)">✏️</span></div>`).join('')}
+    <button class="btn" id="sAddKid" style="margin-top:2px">＋ 아이 추가</button>
+
+    <div class="sec-t">스티커</div>
+    <button class="btn" id="sStk">🎨 스티커 꾸미기 / PNG 넣기</button>
+
+    <div class="sec-t">소리 · 진동</div>
+    <button class="btn" id="sSound">${state.settings.sound?'🔊 켜짐':'🔇 꺼짐'}</button>
+
+    <div class="sec-t">백업</div>
+    <div class="row"><button class="btn" id="sExp">⬇️ 백업 저장</button>
+      <button class="btn" id="sImp">⬆️ 백업 불러오기</button></div>
+    <div class="hint" style="margin-top:8px">모든 기록은 이 기기 안에만 저장돼요. 폰을 바꾸거나 브라우저 데이터를 지우기 전에 백업 파일을 저장해 두세요.</div>`);
+
+  $('#sheetBody').onclick=e=>{
+    const t=e.target.closest('[data-kid2]'); if(!t) return;
+    const k=state.kids.find(x=>x.id===t.dataset.kid2); if(k) kidSheet(k);
+  };
+  $('#sAddKid').onclick=()=>kidSheet(null);
+  $('#sStk').onclick=stickerSheet;
+  $('#sSound').onclick=e=>{ state.settings.sound=!state.settings.sound; save();
+    e.target.textContent=state.settings.sound?'🔊 켜짐':'🔇 꺼짐'; if(state.settings.sound) sfxTap(); };
+  $('#sExp').onclick=exportBackup;
+  $('#sImp').onclick=()=>$('#fileJson').click();
+}
+
+async function exportBackup(){
+  const used=new Set();
+  const scan=b=>b.slots.forEach(s=>{ if(s&&s.t==='i') used.add(s.id); });
+  state.kids.forEach(k=>{ k.boards.forEach(scan); k.archive.forEach(scan); });
+  state.stickers.forEach(s=>{ if(s.t==='i') used.add(s.id); });
+  (state.shapes||[]).forEach(s=>used.add(s.imageId));
+  const images={}; used.forEach(id=>{ if(IMG.has(id)) images[id]=IMG.get(id); });
+  const blob=new Blob([JSON.stringify({app:'reward-chart',version:1,state,images})],{type:'application/json'});
+  const url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download=`칭찬스티커판_백업_${fmtDate(Date.now()).replace(/\./g,'')}.json`;
+  a.click(); setTimeout(()=>URL.revokeObjectURL(url),1500);
+  toast('백업 파일을 저장했어요');
+}
+$('#fileJson').onchange=async e=>{
+  const f=e.target.files?.[0]; e.target.value='';
+  if(!f) return;
+  try{
+    const data=JSON.parse(await f.text());
+    if(data.app!=='reward-chart'||!data.state) throw 0;
+    for(const [id,url] of Object.entries(data.images||{})){ IMG.set(id,url); await DB.set('img',id,url); }
+    state=data.state; if(!state.ui) state.ui={};
+    if(!state.kids.find(k=>k.id===state.ui.kidId)) state.ui.kidId=state.kids[0]?.id;
+    state.ui.boardId ||= {}; state.shapes ||= [];
+    customMasks.clear(); layoutCache.clear();
+    save(); closeSheet(); render(); toast('백업을 불러왔어요 ✅');
+  }catch(err){ toast('백업 파일을 읽을 수 없어요'); }
+};
+
+/* 파일 선택 헬퍼 */
+let filePickCB=null;
+function pickFiles(cb,multiple){
+  const inp=$('#filePick'); inp.multiple=!!multiple; filePickCB=cb; inp.value=''; inp.click();
+}
+$('#filePick').onchange=async e=>{
+  const files=[...(e.target.files||[])]; e.target.value='';
+  if(files.length && filePickCB){ try{ await filePickCB(files); }catch(err){ toast('사진을 불러오지 못했어요'); } }
+  filePickCB=null;
+};
+
+/* ---------------------------------------------------------------- 이벤트 */
+$('#kidTabs').onclick=e=>{
+  if(e.target.closest('#addKid')) return kidSheet(null);
+  const t=e.target.closest('[data-kid]'); if(!t) return;
+  if(t.dataset.kid===state.ui.kidId){ kidSheet(curKid()); return; }
+  state.ui.kidId=t.dataset.kid; sfxTap(); save(); render();
+};
+$('#boardTabs').onclick=e=>{
+  if(e.target.closest('#addBoard')) return boardSheet(null);
+  const t=e.target.closest('[data-board]'); if(!t) return;
+  const k=curKid(), b=curBoard();
+  if(b && t.dataset.board===b.id){ boardSheet(b); return; }
+  state.ui.boardId[k.id]=t.dataset.board; sfxTap(); save(); render();
+};
+/* 붙은 스티커 꾹 누르기(600ms) → 떼기 */
+const press={t:null,x:0,y:0,el:null,fired:false};
+function pressCancel(){ clearTimeout(press.t); press.t=null; press.el?.classList.remove('hold'); press.el=null; }
+$('#board').addEventListener('pointerdown',e=>{
+  const t=e.target.closest('[data-slot]'); if(!t) return;
+  const i=+t.dataset.slot, b=curBoard();
+  press.fired=false;
+  if(!b || !b.slots[i]) return;
+  press.x=e.clientX; press.y=e.clientY; press.el=t; t.classList.add('hold');
+  press.t=setTimeout(()=>{ press.fired=true; buzz(25); pressCancel(); askRemove(i); },600);
+});
+$('#board').addEventListener('pointermove',e=>{
+  if(press.t && Math.hypot(e.clientX-press.x,e.clientY-press.y)>12) pressCancel();
+});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('#board').addEventListener(ev,pressCancel));
+$('#board').onclick=e=>{
+  if(press.fired){ press.fired=false; return; }      // 꾹 누르기로 이미 처리됨
+  const t=e.target.closest('[data-slot]'); if(t) placeSticker(+t.dataset.slot);
+};
+$('#tray').onclick=e=>{
+  if(e.target.closest('#addStk')) return stickerSheet();
+  const t=e.target.closest('[data-stk]'); if(!t) return;
+  state.ui.stickerId=t.dataset.stk; sfxTap(); save(); renderTray();
+};
+$('#goal').onclick=()=>{ const b=curBoard(); if(b) boardSheet(b); };
+$('#btnSettings').onclick=settingsSheet;
+$('#btnArchive').onclick=archiveSheet;
+$('#btnStickers').onclick=stickerSheet;
+addEventListener('resize',sizeBoard);
+addEventListener('orientationchange',()=>setTimeout(sizeBoard,120));
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) sizeBoard(); });
+new ResizeObserver(sizeBoard).observe($('#boardArea'));
+document.addEventListener('gesturestart',e=>e.preventDefault());
+
+/* ---------------------------------------------------------------- 부팅 */
+(async function init(){
+  try{
+    const saved=await DB.get('kv','state');
+    for(const [id,url] of await DB.all('img')) IMG.set(id,url);
+    if(saved && saved.kids?.length){
+      state=saved;
+      state.settings ||= {sound:true};
+      state.shapes ||= [];
+      state.ui ||= {}; state.ui.boardId ||= {};
+      if(!state.stickers?.length) state.stickers=DEFAULT_STICKERS.slice();
+      if(!state.kids.find(k=>k.id===state.ui.kidId)) state.ui.kidId=state.kids[0].id;
+      if(!state.stickers.find(s=>s.id===state.ui.stickerId)) state.ui.stickerId=state.stickers[0].id;
+      // 무결성: slots 길이 맞추기
+      state.kids.forEach(k=>k.boards.forEach(b=>{
+        if(!Array.isArray(b.slots)) b.slots=[];
+        b.slots.length=b.count; for(let i=0;i<b.count;i++) b.slots[i]=b.slots[i]||null;
+      }));
+    } else { save(); }
+  }catch(e){ console.warn('load failed',e); }
+  render();
+  // 처음 열었을 때 이름 바꾸는 법을 한 번 알려준다
+  if(!state.settings.greeted){
+    state.settings.greeted=true; save();
+    setTimeout(()=>toast('👆 이름 탭을 한 번 더 누르면 이름을 바꿀 수 있어요'),900);
+  }
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
