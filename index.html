@@ -338,6 +338,20 @@ function defaultState(){
 let state = defaultState();
 let justAdded = -1;
 
+/* 저장 공간이 부족해도 브라우저가 이 기록을 지우지 않도록 요청한다.
+   앱을 켜자마자 부르면 파이어폭스에서 권한 창이 뜨므로,
+   실제로 지킬 데이터가 생긴 뒤(첫 스티커·첫 그림) 한 번만 요청한다. */
+let persistAsked=false;
+async function askPersist(){
+  if(persistAsked) return;
+  persistAsked=true;
+  try{
+    if(!navigator.storage?.persist) return;           // 지원 안 하는 브라우저
+    if(await navigator.storage.persisted()) return;   // 이미 보호 중
+    await navigator.storage.persist();                // 거절돼도 앱 동작은 그대로
+  }catch(e){}
+}
+
 let saveTimer=null;
 function save(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>DB.set('kv','state',JSON.parse(JSON.stringify(state))).catch(()=>{}),150); }
 
@@ -372,6 +386,7 @@ async function storeImage(file,{max=256,keepAlpha=true}={}){
   const id  = uid('img');
   IMG.set(id,url);
   await DB.set('img',id,url);
+  askPersist();
   return id;
 }
 /** 어디에서도 참조하지 않는 이미지면 삭제 */
@@ -877,7 +892,7 @@ function placeSticker(idx){
   const s=state.stickers.find(x=>x.id===state.ui.stickerId) || state.stickers[0];
   if(!s){ toast('먼저 스티커를 추가해 주세요'); return; }
   b.slots[idx] = s.t==='e' ? {t:'e',v:s.v,at:Date.now()} : {t:'i',id:s.id,at:Date.now()};
-  justAdded=idx; sfxPop(); buzz(12); save();
+  justAdded=idx; sfxPop(); buzz(12); save(); askPersist();
   renderGoal(); renderBoardTabs(); renderBoard();
   if(isDone(b)) setTimeout(()=>celebrate(b),480);
 }
@@ -986,7 +1001,7 @@ function addShapeFromImage(onDone){
     try{ traced=await traceImage(await readFileDataURL(files[0])); }catch(e){}
     if(!traced){ toast('이 그림에서는 모양을 찾지 못했어요 😢'); return; }
     const imageId=uid('img');
-    IMG.set(imageId,traced.png); await DB.set('img',imageId,traced.png);
+    IMG.set(imageId,traced.png); await DB.set('img',imageId,traced.png); askPersist();
     const name=(files[0].name||'내 그림').replace(/\.[^.]+$/,'').slice(0,8) || '내 그림';
     const sh={ id:uid('sh'), name, imageId, mw:traced.MW, mh:traced.MH,
                bits:Array.from(traced.bits,v=>v?'1':'0').join('') };
@@ -1215,10 +1230,26 @@ function settingsSheet(){
     <div class="sec-t">소리 · 진동</div>
     <button class="btn" id="sSound">${state.settings.sound?'🔊 켜짐':'🔇 꺼짐'}</button>
 
+    <div class="sec-t">저장 상태</div>
+    <div class="hint" id="stoStat" style="margin:0 0 6px">확인 중…</div>
+
     <div class="sec-t">백업</div>
     <div class="row"><button class="btn" id="sExp">⬇️ 백업 저장</button>
       <button class="btn" id="sImp">⬆️ 백업 불러오기</button></div>
     <div class="hint" style="margin-top:8px">모든 기록은 이 기기 안에만 저장돼요. 폰을 바꾸거나 브라우저 데이터를 지우기 전에 백업 파일을 저장해 두세요.</div>`);
+
+  (async()=>{                                   // 저장 보호 여부 표시
+    const el=$('#stoStat'); if(!el) return;
+    try{
+      const p = navigator.storage?.persisted ? await navigator.storage.persisted() : null;
+      const e = navigator.storage?.estimate  ? await navigator.storage.estimate()  : null;
+      const mb = e ? (e.usage/1048576).toFixed(1)+'MB 사용 중' : '';
+      el.textContent =
+        (p===true  ? '🔒 저장 보호 켜짐 — 공간이 부족해도 브라우저가 이 기록을 지우지 않아요. '
+       : p===false ? '⚠️ 저장 보호 꺼짐 — 홈 화면에 추가하고 스티커를 붙이면 대부분 자동으로 켜져요. '
+       :             '이 브라우저는 저장 보호 여부를 알려주지 않아요. ') + mb;
+    }catch(err){ el.textContent='저장 상태를 확인할 수 없어요.'; }
+  })();
 
   $('#sheetBody').onclick=e=>{
     const t=e.target.closest('[data-kid2]'); if(!t) return;
