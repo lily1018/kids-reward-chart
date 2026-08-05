@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="칭찬 스티커판">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>칭찬 스티커판</title>
 <style>
@@ -1074,11 +1074,14 @@ function helpSheet(first=false){
         사진처럼 남고, 빈 판이 새로 시작돼요.</p>
 
       <h4>📱 홈 화면에 추가하기</h4>
-      <ul>
-        <li><b>아이폰</b> — 사파리에서 공유 버튼 → ‘홈 화면에 추가’</li>
-        <li><b>안드로이드</b> — 크롬 메뉴 → ‘앱 설치’ 또는 ‘홈 화면에 추가’</li>
-      </ul>
       <p>추가해두면 앱처럼 전체화면으로 열리고, 인터넷이 없어도 켜져요.</p>
+      <div class="note" id="modeNow">확인 중…</div>
+      <p><b>아이폰</b> — <b>반드시 사파리에서</b> 열어야 해요.
+        하단 공유 버튼 <span class="kbd">⬆︎</span> → ‘홈 화면에 추가’.</p>
+      <div class="note">카카오톡·네이버·크롬으로 링크를 열면 ‘홈 화면에 추가’가 있어도
+        <b>그냥 북마크</b>라서 눌렀을 때 웹으로 열려요. 그럴 땐 아이콘을 지우고,
+        <b>사파리 앱을 직접 열어</b> 주소를 입력한 뒤 다시 추가해 주세요.</div>
+      <p><b>안드로이드</b> — 크롬 메뉴 → ‘앱 설치’ 또는 ‘홈 화면에 추가’.</p>
 
       <h4>💾 백업은 꼭 해두세요</h4>
       <p>기록이 이 폰 안에만 있어서, <b>브라우저 데이터를 지우면 사라져요.</b>
@@ -1098,6 +1101,17 @@ function helpSheet(first=false){
       <div class="hint" style="text-align:center;margin:10px 0 0">버전 ${APP_VER}</div>
     </div>`);
   $('#hContact').onclick=contactSheet;
+
+  // 지금 앱으로 실행 중인지 브라우저인지 바로 보여준다 (아이폰 설치 확인용)
+  const el=$('#modeNow');
+  if(el){
+    const app = matchMedia('(display-mode: standalone)').matches
+             || matchMedia('(display-mode: fullscreen)').matches
+             || navigator.standalone===true;          // iOS 전용 표시
+    el.innerHTML = app
+      ? '✅ 지금 <b>홈 화면 앱</b>으로 실행 중이에요. 잘 추가되셨어요!'
+      : '📎 지금은 <b>브라우저</b>로 열려 있어요. 아래 방법으로 추가하면 앱처럼 열려요.';
+  }
 }
 
 /* ---------------------------------------------------------------- 판 모양 고르기 */

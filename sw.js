@@ -1,7 +1,8 @@
 /* 오프라인 캐시 — 앱 파일만 캐시한다. 아이들 기록은 IndexedDB에 있으므로 영향 없음. */
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = 'reward-chart-' + VERSION;
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg',
+               './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
