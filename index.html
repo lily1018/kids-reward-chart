@@ -112,6 +112,7 @@ header{display:flex;align-items:center;gap:8px;padding:10px 14px 4px}
   border:max(2px,calc(var(--dpx,40px) * .055)) dashed #cfc3e8;
   display:grid;place-items:center;color:#c4b9de;font-size:calc(var(--dpx,40px) * .32);font-weight:800}
 .slot.filled .hole{border:0;background:none}
+.board.tiny .hole{font-size:0}                          /* 칸이 작으면 번호 생략 */
 .slot img,.slot .emo{width:100%;height:100%;object-fit:contain;display:grid;place-items:center;
   font-size:calc(var(--dpx,40px) * .74);line-height:1;filter:drop-shadow(0 3px 5px #6b4ea233)}
 .slot.hold img,.slot.hold .emo{animation:wiggle .5s ease-in-out infinite}
@@ -169,6 +170,8 @@ textarea.inp{resize:none;line-height:1.4}
   background:#e5486a;color:#fff;font-size:12px;display:grid;place-items:center;box-shadow:0 2px 5px #0003}
 .shape .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rng{width:100%;accent-color:var(--accent);height:30px}
+.szhint{font-weight:700;color:#a99fc0;font-size:11px}
+.szhint.warn{color:#e5486a}
 .pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:9px}
 .pick{aspect-ratio:1;border-radius:17px;background:#faf8ff;display:grid;place-items:center;font-size:31px;position:relative}
 .pick img{width:78%;height:78%;object-fit:contain}
@@ -886,8 +889,10 @@ function sizeBoard(){
     return;
   }
   sizeTries=0;
+  const dpx=w*(el._d||.14);
   el.style.width=w+'px'; el.style.height=(w/ar)+'px';
-  el.style.setProperty('--dpx',(w*(el._d||.14)).toFixed(2)+'px');   // 칸 지름(실제 px)
+  el.style.setProperty('--dpx',dpx.toFixed(2)+'px');   // 칸 지름(실제 px)
+  el.classList.toggle('tiny', dpx<27);                 // 칸이 작으면 번호는 숨김
 }
 
 function renderTray(){
@@ -1180,8 +1185,9 @@ function boardSheet(board){
       <div class="shapes" id="fShape">${shapeTiles(b.shape)}</div>
       <div class="hint" style="margin-top:8px">＋ 를 눌러 좋아하는 그림(자동차·캐릭터 등)을 넣으면
         그 모양대로 스티커 칸이 만들어져요. 배경이 투명한 PNG가 제일 깔끔합니다.</div></div>
-    <div class="field"><label>스티커 칸 수 — <span id="fCntLbl">${b.count}</span>장</label>
-      <input class="rng" type="range" id="fCnt" min="4" max="48" step="1" value="${b.count}"></div>
+    <div class="field"><label>스티커 칸 수 — <span id="fCntLbl">${b.count}</span>장
+        <span class="szhint" id="fCntPx"></span></label>
+      <input class="rng" type="range" id="fCnt" min="4" max="90" step="1" value="${b.count}"></div>
     <div class="row" style="margin-top:6px">
       ${isNew?'':'<button class="btn warn" id="fDel">판 삭제</button>'}
       <button class="btn pri" id="fSave">${isNew?'만들기':'저장'}</button>
@@ -1192,7 +1198,26 @@ function boardSheet(board){
 
   // 저장하기 전까지는 원본 board를 건드리지 않는다
   let shape=b.shape, cnt=b.count;
-  const paint=()=>{ $('#fShape').innerHTML=shapeTiles(shape); };
+  const paint=()=>{ $('#fShape').innerHTML=shapeTiles(shape); showSize(); };
+
+  /* 칸이 실제로 몇 px 이 되는지 미리 보여준다 — 모양·개수에 따라 크게 달라진다.
+     계산이 살짝 무거우니 슬라이더를 놓은 뒤에 갱신한다. */
+  let szTimer=null;
+  const estPx=()=>{
+    const L=layout(shape,cnt), area=$('#boardArea'), cs=getComputedStyle(area);
+    const aw=area.clientWidth  - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const ah=area.clientHeight - parseFloat(cs.paddingTop)  - parseFloat(cs.paddingBottom);
+    return Math.round(L.d * Math.min(aw, ah*L.arEl, 560));
+  };
+  const showSize=()=>{
+    clearTimeout(szTimer);
+    szTimer=setTimeout(()=>{
+      const el=$('#fCntPx'); if(!el) return;
+      const px=estPx();
+      el.textContent = `· 칸 크기 약 ${px}px` + (px<26 ? ' — 손가락으로 누르기 작아요' : '');
+      el.classList.toggle('warn', px<26);
+    },130);
+  };
 
   $('#fShape').onclick=async e=>{
     if(e.target.closest('#fShapeAdd')) return addShapeFromImage(s=>{ shape=s; paint(); });
@@ -1204,7 +1229,8 @@ function boardSheet(board){
     const t=e.target.closest('[data-shape]'); if(!t) return;
     shape=t.dataset.shape; sfxTap(); paint();
   };
-  $('#fCnt').oninput=e=>{ cnt=+e.target.value; $('#fCntLbl').textContent=cnt; };
+  $('#fCnt').oninput=e=>{ cnt=+e.target.value; $('#fCntLbl').textContent=cnt; showSize(); };
+  showSize();
 
   $('#fSave').onclick=()=>{
     b.title=$('#fTitle').value.trim()||'칭찬판';
