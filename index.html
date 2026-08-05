@@ -1003,6 +1003,9 @@ document.addEventListener('click',e=>{ if(e.target.closest('[data-x]')) closeShe
 
 /* ---------------------------------------------------------------- 사용법 · 문의 */
 const APP_VER='1.0';
+/* 한 판에 넣을 수 있는 최대 칸 수. 더 늘려도 겹치지는 않지만 칸이 손가락보다 작아진다.
+   이미 이보다 큰 판이 있으면 그 판에서는 슬라이더 상한을 그대로 두어 칸이 잘리지 않게 한다. */
+const MAX_SLOTS=60;
 const REPO_URL='https://github.com/lily1018/kids-reward-chart';
 /* 공개 저장소라 메일 주소를 통째로 적어두지 않는다 (수집 봇 회피).
    주소를 바꾸려면 아래 두 조각만 고치면 된다. 비워두면 문의 버튼이 GitHub 만 안내한다. */
@@ -1187,7 +1190,8 @@ function boardSheet(board){
         그 모양대로 스티커 칸이 만들어져요. 배경이 투명한 PNG가 제일 깔끔합니다.</div></div>
     <div class="field"><label>스티커 칸 수 — <span id="fCntLbl">${b.count}</span>장
         <span class="szhint" id="fCntPx"></span></label>
-      <input class="rng" type="range" id="fCnt" min="4" max="90" step="1" value="${b.count}"></div>
+      <input class="rng" type="range" id="fCnt" min="4" max="${Math.max(MAX_SLOTS,b.count)}"
+        step="1" value="${b.count}"></div>
     <div class="row" style="margin-top:6px">
       ${isNew?'':'<button class="btn warn" id="fDel">판 삭제</button>'}
       <button class="btn pri" id="fSave">${isNew?'만들기':'저장'}</button>

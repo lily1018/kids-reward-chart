@@ -1,5 +1,5 @@
 /* 오프라인 캐시 — 앱 파일만 캐시한다. 아이들 기록은 IndexedDB에 있으므로 영향 없음. */
-const VERSION = 'v9';
+const VERSION = 'v10';
 const CACHE = 'reward-chart-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg',
                './icon-180.png', './icon-192.png', './icon-512.png'];
